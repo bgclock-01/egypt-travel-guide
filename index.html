@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>エジプト旅 現地一次情報ガイド</title>
+  <style>
+    body { font-family: sans-serif; margin: 0; padding: 16px; background: #f7f7f5; color: #222; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    select { padding: 8px 12px; font-size: 15px; border-radius: 8px; border: 1px solid #ccc; background: #fff; }
+    .card { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    .tags { font-size: 12px; color: #555; margin-bottom: 6px; }
+    .title { font-size: 17px; font-weight: bold; margin: 0 0 8px; }
+    .summary { white-space: pre-line; font-size: 14px; line-height: 1.5; margin-bottom: 8px; }
+    .tips { background: #fff8e6; padding: 8px 10px; border-radius: 8px; font-size: 13px; margin-bottom: 8px; }
+    .ts-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+    .ts-link { display: inline-block; text-decoration: none; background: #eef4ff; color: #1a56db; padding: 6px 10px; border-radius: 6px; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <h2>🇪🇬 エジプト旅 地域×悩み 検索</h2>
+  <div class="filters">
+    <select id="regionFilter">
+      <option value="">すべての地域</option>
+      <option value="カイロ・ギザ">カイロ・ギザ</option>
+      <option value="ルクソール">ルクソール</option>
+      <option value="アスワン">アスワン</option>
+      <option value="アブシンベル">アブシンベル</option>
+      <option value="ダハブ">ダハブ</option>
+      <option value="フルガダ">フルガダ</option>
+      <option value="シャルム・エル・シェイク">シャルム・エル・シェイク</option>
+      <option value="アレクサンドリア">アレクサンドリア</option>
+      <option value="砂漠・オアシス">砂漠・オアシス</option>
+      <option value="エジプト全域">エジプト全域</option>
+    </select>
+    <select id="categoryFilter">
+      <option value="">すべての悩み・目的</option>
+      <option value="神殿・遺跡解説">神殿・遺跡解説</option>
+      <option value="チケット・営業時間">チケット・営業時間</option>
+      <option value="移動・交通">移動・交通</option>
+      <option value="治安・詐欺">治安・詐欺</option>
+      <option value="グルメ">グルメ</option>
+      <option value="通信・両替">通信・両替</option>
+      <option value="宿泊">宿泊</option>
+      <option value="持ち物・服装">持ち物・服装</option>
+    </select>
+  </div>
+  <div id="results">読み込み中...</div>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbxs0B5sdsXgkvbiIVuWOUE4ArvXhPXQVsJPhTxq4lM8AzpMlkgiRAfFijeoCpmXqXy_Nw/exec';
+    let allData = [];
+
+    function extractYouTubeId(url) {
+      const m = url.match(/(?:v=|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      return m ? m[1] : null;
+    }
+
+    function timeToSeconds(timeStr) {
+      const parts = timeStr.split(':').map(Number);
+      if (parts.length === 2) return parts[0] * 60 + parts[1];
+      if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+      return 0;
+    }
+
+    function renderTimestamps(tsText, url) {
+      if (!tsText) return '';
+      const vid = extractYouTubeId(url);
+      return tsText.split('\n').map(line => {
+        const match = line.trim().match(/^(\d{1,2}:\d{2}(?::\d{2})?)\s+(.*)$/);
+        if (!match) return `<div>${line}</div>`;
+        const sec = timeToSeconds(match[1]);
+        if (vid) {
+          return `<a class="ts-link" href="https://youtu.be/${vid}?t=${sec}" target="_blank" rel="noopener">▶ ${match[1]} ${match[2]}</a>`;
+        }
+        return `<div>▶ ${match[1]} ${match[2]}</div>`;
+      }).join('');
+    }
+
+    function render() {
+      const reg = document.getElementById('regionFilter').value;
+      const cat = document.getElementById('categoryFilter').value;
+      const filtered = allData.filter(item => {
+        const okReg = !reg || item.regions.includes(reg);
+        const okCat = !cat || item.categories.includes(cat);
+        return okReg && okCat;
+      });
+
+      const container = document.getElementById('results');
+      if (filtered.length === 0) {
+        container.innerHTML = '<p>条件に一致する情報がありません。</p>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => `
+        <div class="card">
+          <div class="tags">[${item.mediaType}] ${item.regions} ｜ ${item.categories} ${item.explanationDepth ? '｜ ' + item.explanationDepth : ''}</div>
+          <div class="title">${item.catchTitle}</div>
+          <div class="summary">${item.summary3lines}</div>
+          ${item.tipsForJapanese ? `<div class="tips">💡 ${item.tipsForJapanese}</div>` : ''}
+          <div class="ts-list">${renderTimestamps(item.timestamps, item.url)}</div>
+          <div style="margin-top:8px;"><a href="${item.url}" target="_blank" rel="noopener">元ソースを開く</a></div>
+        </div>
+      `).join('');
+    }
+
+    fetch(API_URL)
+      .then(res => res.json())
+      .then(data => {
+        allData = data;
+        render();
+      })
+      .catch(() => {
+        document.getElementById('results').innerHTML = '<p>データの読み込みに失敗しました。GASの公開設定を確認してください。</p>';
+      });
+
+    document.getElementById('regionFilter').addEventListener('change', render);
+    document.getElementById('categoryFilter').addEventListener('change', render);
+  </script>
+</body>
+</html>
