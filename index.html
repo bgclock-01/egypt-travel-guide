@@ -3,56 +3,118 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>エジプト旅 現地一次情報ガイド</title>
+  <title>エジプト旅 事前知識コレクション</title>
   <style>
-    body { font-family: sans-serif; margin: 0; padding: 16px; background: #f7f7f5; color: #222; }
-    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-    select { padding: 8px 12px; font-size: 15px; border-radius: 8px; border: 1px solid #ccc; background: #fff; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; padding: 16px; background: #f6f6f2; color: #222; }
+    h2 { margin: 0 0 14px; font-size: 20px; }
+    .filter-section { background: #fff; border-radius: 12px; padding: 12px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+    .filter-label { font-size: 13px; font-weight: bold; color: #444; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+    .tab-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tab-btn {
+      border: 1px solid #d0d5dd;
+      background: #fff;
+      color: #333;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: #1a56db;
+      color: #fff;
+      border-color: #1a56db;
+      font-weight: bold;
+    }
+    .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 13px; color: #555; }
+    .reset-btn { border: none; background: #e5e7eb; color: #222; padding: 6px 12px; border-radius: 8px; font-size: 12px; cursor: pointer; }
     .card { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
     .tags { font-size: 12px; color: #555; margin-bottom: 6px; }
     .title { font-size: 17px; font-weight: bold; margin: 0 0 8px; }
-    .summary { white-space: pre-line; font-size: 14px; line-height: 1.5; margin-bottom: 8px; }
-    .tips { background: #fff8e6; padding: 8px 10px; border-radius: 8px; font-size: 13px; margin-bottom: 8px; }
+    .summary { white-space: pre-line; font-size: 14px; line-height: 1.55; margin-bottom: 8px; }
+    .action-box { background: #fff8e6; padding: 8px 10px; border-radius: 8px; font-size: 13px; margin-bottom: 8px; }
     .ts-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
     .ts-link { display: inline-block; text-decoration: none; background: #eef4ff; color: #1a56db; padding: 6px 10px; border-radius: 6px; font-size: 13px; }
   </style>
 </head>
 <body>
-  <h2>🇪🇬 エジプト旅 地域×悩み 検索</h2>
-  <div class="filters">
-    <select id="regionFilter">
-      <option value="">すべての地域</option>
-      <option value="カイロ・ギザ">カイロ・ギザ</option>
-      <option value="ルクソール">ルクソール</option>
-      <option value="アスワン">アスワン</option>
-      <option value="アブシンベル">アブシンベル</option>
-      <option value="ダハブ">ダハブ</option>
-      <option value="フルガダ">フルガダ</option>
-      <option value="シャルム・エル・シェイク">シャルム・エル・シェイク</option>
-      <option value="アレクサンドリア">アレクサンドリア</option>
-      <option value="砂漠・オアシス">砂漠・オアシス</option>
-      <option value="エジプト全域">エジプト全域</option>
-    </select>
-    <select id="categoryFilter">
-      <option value="">すべての悩み・目的</option>
-      <option value="神殿・遺跡解説">神殿・遺跡解説</option>
-      <option value="チケット・営業時間">チケット・営業時間</option>
-      <option value="移動・交通">移動・交通</option>
-      <option value="治安・詐欺">治安・詐欺</option>
-      <option value="グルメ">グルメ</option>
-      <option value="通信・両替">通信・両替</option>
-      <option value="宿泊">宿泊</option>
-      <option value="持ち物・服装">持ち物・服装</option>
-    </select>
+  <h2>🇪🇬 エジプト旅 事前知識コレクション</h2>
+
+  <div class="filter-section">
+    <div class="filter-label">
+      <span>📍 地域タブ（複数選択可・未選択は全地域）</span>
+    </div>
+    <div class="tab-group" id="regionTabs"></div>
   </div>
-  <div id="results">読み込み中...</div>
+
+  <div class="filter-section">
+    <div class="filter-label">
+      <span>📚 知識テーマタブ（複数選択可・未選択は全テーマ）</span>
+    </div>
+    <div class="tab-group" id="themeTabs"></div>
+  </div>
+
+  <div class="toolbar">
+    <span id="countText">読み込み中...</span>
+    <button class="reset-btn" id="resetBtn" type="button">選択をすべて解除</button>
+  </div>
+
+  <div id="results"></div>
 
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbxs0B5sdsXgkvbiIVuWOUE4ArvXhPXQVsJPhTxq4lM8AzpMlkgiRAfFijeoCpmXqXy_Nw/exec';
+    const API_URL = 'ここにGASのウェブアプリURLを貼り付け';
+
+    const REGIONS = [
+      'カイロ・ギザ',
+      'ルクソール',
+      'アスワン',
+      'アブシンベル',
+      'ダハブ',
+      'フルガダ',
+      'シャルム・エル・シェイク',
+      'アレクサンドリア',
+      '砂漠・オアシス',
+      'エジプト全域'
+    ];
+
+    const THEMES = [
+      '歴史・神話',
+      '遺跡・建築の仕組み',
+      '文化・イスラムマナー',
+      '治安・詐欺パターン',
+      'お金・物価・チップ',
+      'グルメ・食文化',
+      '持ち物・準備'
+    ];
+
+    const selectedRegions = new Set();
+    const selectedThemes = new Set();
     let allData = [];
 
+    function createTabs(containerId, list, selectedSet) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+      list.forEach(label => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'tab-btn';
+        btn.textContent = label;
+        btn.addEventListener('click', () => {
+          if (selectedSet.has(label)) {
+            selectedSet.delete(label);
+            btn.classList.remove('active');
+          } else {
+            selectedSet.add(label);
+            btn.classList.add('active');
+          }
+          render();
+        });
+        container.appendChild(btn);
+      });
+    }
+
     function extractYouTubeId(url) {
-      const m = url.match(/(?:v=|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      const m = (url || '').match(/(?:v=|youtu\.be\/)([A-Za-z0-9_-]{11})/);
       return m ? m[1] : null;
     }
 
@@ -77,45 +139,68 @@
       }).join('');
     }
 
+    function matchesMultiSelection(cellValue, selectedSet) {
+      if (selectedSet.size === 0) return true;
+      const tags = String(cellValue || '')
+        .split(',')
+        .map(s => s.trim())
+        .filter(Boolean);
+      return tags.some(tag => selectedSet.has(tag));
+    }
+
     function render() {
-      const reg = document.getElementById('regionFilter').value;
-      const cat = document.getElementById('categoryFilter').value;
       const filtered = allData.filter(item => {
-        const okReg = !reg || item.regions.includes(reg);
-        const okCat = !cat || item.categories.includes(cat);
-        return okReg && okCat;
+        const regionSource = item.regions || '';
+        const themeSource = item.knowledgeThemes || item.categories || '';
+        return matchesMultiSelection(regionSource, selectedRegions) &&
+               matchesMultiSelection(themeSource, selectedThemes);
       });
 
+      document.getElementById('countText').textContent = `表示件数: ${filtered.length} 件（全 ${allData.length} 件）`;
       const container = document.getElementById('results');
+
       if (filtered.length === 0) {
-        container.innerHTML = '<p>条件に一致する情報がありません。</p>';
+        container.innerHTML = '<p>選択した条件に一致する記事がありません。「選択をすべて解除」を押すか別のタブを選んでください。</p>';
         return;
       }
 
-      container.innerHTML = filtered.map(item => `
-        <div class="card">
-          <div class="tags">[${item.mediaType}] ${item.regions} ｜ ${item.categories} ${item.explanationDepth ? '｜ ' + item.explanationDepth : ''}</div>
-          <div class="title">${item.catchTitle}</div>
-          <div class="summary">${item.summary3lines}</div>
-          ${item.tipsForJapanese ? `<div class="tips">💡 ${item.tipsForJapanese}</div>` : ''}
-          <div class="ts-list">${renderTimestamps(item.timestamps, item.url)}</div>
-          <div style="margin-top:8px;"><a href="${item.url}" target="_blank" rel="noopener">元ソースを開く</a></div>
-        </div>
-      `).join('');
+      container.innerHTML = filtered.map(item => {
+        const themeText = item.knowledgeThemes || item.categories || '';
+        const actionText = item.preTripAction || item.tipsForJapanese || '';
+        return `
+          <div class="card">
+            <div class="tags">[${item.mediaType || '情報'}] ${item.regions || '未分類'} ｜ ${themeText || '未分類'} ${item.contentStyle ? '｜ ' + item.contentStyle : ''}</div>
+            <div class="title">${item.catchTitle || 'タイトル未設定'}</div>
+            <div class="summary">${item.summary3lines || ''}</div>
+            ${actionText ? `<div class="action-box">🎒 <strong>出発前メモ:</strong> ${actionText}</div>` : ''}
+            <div class="ts-list">${renderTimestamps(item.timestamps, item.url)}</div>
+            <div style="margin-top:8px;"><a href="${item.url}" target="_blank" rel="noopener">元コンテンツを開く</a></div>
+          </div>
+        `;
+      }).join('');
     }
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      selectedRegions.clear();
+      selectedThemes.clear();
+      document.querySelectorAll('.tab-btn.active').forEach(btn => btn.classList.remove('active'));
+      render();
+    });
+
+    createTabs('regionTabs', REGIONS, selectedRegions);
+    createTabs('themeTabs', THEMES, selectedThemes);
 
     fetch(API_URL)
       .then(res => res.json())
       .then(data => {
-        allData = data;
+        allData = Array.isArray(data) ? data : [];
         render();
       })
       .catch(() => {
-        document.getElementById('results').innerHTML = '<p>データの読み込みに失敗しました。GASの公開設定を確認してください。</p>';
+        document.getElementById('countText').textContent = '読み込みエラー';
+        document.getElementById('results').innerHTML = '<p>データの読み込みに失敗しました。GASのウェブアプリURLと公開設定を確認してください。</p>';
       });
-
-    document.getElementById('regionFilter').addEventListener('change', render);
-    document.getElementById('categoryFilter').addEventListener('change', render);
   </script>
 </body>
+</html>
 </html>
