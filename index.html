@@ -171,4 +171,53 @@
                matchesMultiSelection(langSource, selectedLangs);
       });
 
-      document.getElementById('countText').textContent
+      document.getElementById('countText').textContent = `表示件数: ${filtered.length} 件（全 ${allData.length} 件）`;
+      const container = document.getElementById('results');
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<p>選択した条件に一致する記事がありません。「選択をすべて解除」を押すか別のタブを選んでください。</p>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => {
+        const themeText = item.knowledgeThemes || item.categories || '';
+        const actionText = item.preTripAction || item.tipsForJapanese || '';
+        const langText = item.languageGroup || '日本語以外';
+        return `
+          <div class="card">
+            <div class="tags">[${item.mediaType || '情報'}・${langText}] ${item.regions || '未分類'} ｜ ${themeText || '未分類'} ${item.contentStyle ? '｜ ' + item.contentStyle : ''}</div>
+            <div class="title">${item.catchTitle || 'タイトル未設定'}</div>
+            <div class="summary">${item.summary3lines || ''}</div>
+            ${actionText ? `<div class="action-box">🎒 <strong>出発前メモ:</strong> ${actionText}</div>` : ''}
+            <div class="ts-list">${renderTimestamps(item.timestamps, item.url)}</div>
+            <div style="margin-top:8px;"><a href="${item.url}" target="_blank" rel="noopener">元コンテンツを開く</a></div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      selectedRegions.clear();
+      selectedThemes.clear();
+      selectedLangs.clear();
+      document.querySelectorAll('.tab-btn.active').forEach(btn => btn.classList.remove('active'));
+      render();
+    });
+
+    createTabs('regionTabs', REGIONS, selectedRegions);
+    createTabs('themeTabs', THEMES, selectedThemes);
+    createTabs('langTabs', LANGUAGES, selectedLangs);
+
+    fetch(API_URL)
+      .then(res => res.json())
+      .then(data => {
+        allData = Array.isArray(data) ? data : [];
+        render();
+      })
+      .catch(() => {
+        document.getElementById('countText').textContent = '読み込みエラー';
+        document.getElementById('results').innerHTML = '<p>データの読み込みに失敗しました。GASのウェブアプリURLと公開設定を確認してください。</p>';
+      });
+  </script>
+</body>
+</html>
