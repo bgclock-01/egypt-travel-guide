@@ -166,3 +166,268 @@
     }
     .card-footer a:hover {
       text-decoration: underline;
+    }
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 40px 16px;
+      background: var(--surface);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>エジプト旅 事前知識アーカイブ</h1>
+      <p>YouTube・note・4travel・ブログ・TikTokから抽出した旅行前の実践知識</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="controls" aria-label="絞り込みと並び替え">
+      <div class="control-group">
+        <label for="regionFilter">地域</label>
+        <select id="regionFilter">
+          <option value="">すべて</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="themeFilter">テーマ</label>
+        <select id="themeFilter">
+          <option value="">すべて</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="mediaFilter">メディア</label>
+        <select id="mediaFilter">
+          <option value="">すべて</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="langFilter">言語グループ</label>
+        <select id="langFilter">
+          <option value="">すべて</option>
+          <option value="日本語">日本語</option>
+          <option value="日本語以外">日本語以外</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="sortSelect">並び替え</label>
+        <select id="sortSelect">
+          <option value="default">シート順（新着・追加順）</option>
+          <option value="views_desc">再生回数が多い順</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="searchInput">キーワード検索</label>
+        <input id="searchInput" type="search" placeholder="例: ピラミッド、ビザ、詐欺" />
+      </div>
+    </section>
+
+    <div class="status-bar">
+      <span id="countText">読み込み中...</span>
+    </div>
+
+    <section id="cardsGrid" class="grid"></section>
+  </main>
+
+  <script>
+    // ご自身のGASウェブアプリURL（https://script.google.com/macros/s/.../exec）に差し替えてください
+    const GAS_WEBAPP_URL = 'YOUR_GAS_WEBAPP_URL_HERE';
+
+    let allItems = [];
+
+    function pickField(item, keys) {
+      for (let i = 0; i < keys.length; i++) {
+        const k = keys[i];
+        if (item[k] !== undefined && item[k] !== null && String(item[k]).trim() !== '') {
+          return item[k];
+        }
+      }
+      return '';
+    }
+
+    function formatViewCount(raw) {
+      if (raw === undefined || raw === null || raw === '') return '';
+      const num = Number(String(raw).replace(/,/g, ''));
+      if (isNaN(num) || num <= 0) return '';
+      if (num >= 10000) {
+        return (num / 10000).toFixed(1).replace(/\.0$/, '') + '万回再生';
+      }
+      return num.toLocaleString('ja-JP') + '回再生';
+    }
+
+    function getNumericViewCount(item) {
+      const raw = pickField(item, ['view_count', 'View_Count', 'viewCount']);
+      const num = Number(String(raw || '').replace(/,/g, ''));
+      return isNaN(num) ? -1 : num;
+    }
+
+    function splitCsv(val) {
+      return String(val || '')
+        .split(/[,、\n]+/)
+        .map(s => s.trim())
+        .filter(Boolean);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function populateOptions(selectId, values) {
+      const select = document.getElementById(selectId);
+      const unique = Array.from(new Set(values)).filter(Boolean);
+      unique.forEach(v => {
+        const opt = document.createElement('option');
+        opt.value = v;
+        opt.textContent = v;
+        select.appendChild(opt);
+      });
+    }
+
+    function render() {
+      const region = document.getElementById('regionFilter').value;
+      const theme = document.getElementById('themeFilter').value;
+      const media = document.getElementById('mediaFilter').value;
+      const lang = document.getElementById('langFilter').value;
+      const sort = document.getElementById('sortSelect').value;
+      const kw = document.getElementById('searchInput').value.trim().toLowerCase();
+
+      let filtered = allItems.filter(item => {
+        const regionsVal = pickField(item, ['Regions', 'regions']);
+        const themesVal = pickField(item, ['Knowledge_Themes', 'knowledge_themes']);
+        const itemMedia = String(pickField(item, ['Media_Type', 'media_type']) || '').trim();
+        const itemLang = String(pickField(item, ['language_group', 'Language_Group']) || '').trim();
+
+        const regions = splitCsv(regionsVal);
+        const themes = splitCsv(themesVal);
+
+        if (region && !regions.includes(region)) return false;
+        if (theme && !themes.includes(theme)) return false;
+        if (media && itemMedia !== media) return false;
+        if (lang && itemLang !== lang) return false;
+
+        if (kw) {
+          const haystack = [
+            pickField(item, ['Catch_Title', 'catch_title']),
+            pickField(item, ['Summary_3lines', 'summary_3lines']),
+            pickField(item, ['Pre_Trip_Action', 'pre_trip_action']),
+            regionsVal,
+            themesVal,
+            pickField(item, ['Mentioned_Places', 'mentioned_places']),
+            pickField(item, ['Sub_Topics', 'sub_topics'])
+          ].join(' ').toLowerCase();
+          if (!haystack.includes(kw)) return false;
+        }
+        return true;
+      });
+
+      if (sort === 'views_desc') {
+        filtered = filtered.slice().sort((a, b) => getNumericViewCount(b) - getNumericViewCount(a));
+      }
+
+      document.getElementById('countText').textContent = `${filtered.length} 件表示（全 ${allItems.length} 件）`;
+      const grid = document.getElementById('cardsGrid');
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div class="empty">条件に一致する記事・動画が見つかりませんでした。</div>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => {
+        const mediaVal = pickField(item, ['Media_Type', 'media_type']) || '情報';
+        const langVal = pickField(item, ['language_group', 'Language_Group']);
+        const viewRaw = pickField(item, ['view_count', 'View_Count', 'viewCount']);
+        const titleVal = pickField(item, ['Catch_Title', 'catch_title', 'URL', 'url']) || '無題';
+        const regionsVal = pickField(item, ['Regions', 'regions']);
+        const themesVal = pickField(item, ['Knowledge_Themes', 'knowledge_themes']);
+        const summaryVal = pickField(item, ['Summary_3lines', 'summary_3lines']);
+        const actionVal = pickField(item, ['Pre_Trip_Action', 'pre_trip_action']);
+        const pubDateVal = pickField(item, ['Published_Date', 'published_date']);
+        const urlVal = pickField(item, ['URL', 'url']) || '#';
+
+        const mediaLabel = escapeHtml(mediaVal);
+        const langLabel = escapeHtml(langVal);
+        const viewFormatted = formatViewCount(viewRaw);
+        const viewBadge = viewFormatted
+          ? `<span class="badge-views">▶ ${escapeHtml(viewFormatted)}</span>`
+          : '';
+        const title = escapeHtml(titleVal);
+        const regionsText = escapeHtml(regionsVal);
+        const themesText = escapeHtml(themesVal);
+        const summary = escapeHtml(summaryVal);
+        const action = escapeHtml(actionVal);
+        const pubDate = escapeHtml(pubDateVal);
+        const url = escapeHtml(urlVal);
+
+        return `
+          <article class="card">
+            <div class="meta-row">
+              <span class="badge">${mediaLabel}</span>
+              ${langLabel ? `<span class="badge-lang">${langLabel}</span>` : ''}
+              ${viewBadge}
+            </div>
+            <h2 class="card-title">${title}</h2>
+            <div class="tags">
+              ${regionsText ? `<div><strong>地域:</strong> ${regionsText}</div>` : ''}
+              ${themesText ? `<div><strong>テーマ:</strong> ${themesText}</div>` : ''}
+            </div>
+            ${summary ? `<p class="summary">${summary}</p>` : ''}
+            ${action ? `<div class="action-box"><span class="action-label">出発前のアクション</span>${action}</div>` : ''}
+            <div class="card-footer">
+              <span>${pubDate}</span>
+              <a href="${url}" target="_blank" rel="noopener noreferrer">元コンテンツを開く →</a>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    async function init() {
+      if (!GAS_WEBAPP_URL || GAS_WEBAPP_URL.includes('YOUR_GAS_WEBAPP_URL_HERE')) {
+        document.getElementById('countText').textContent = 'URL未設定';
+        document.getElementById('cardsGrid').innerHTML =
+          '<div class="empty">index.html 内の GAS_WEBAPP_URL に、GASのウェブアプリURL（.../exec）を設定してください。</div>';
+        return;
+      }
+
+      try {
+        const res = await fetch(GAS_WEBAPP_URL);
+        if (!res.ok) {
+          throw new Error('HTTP ' + res.status);
+        }
+        const data = await res.json();
+        allItems = Array.isArray(data.items) ? data.items : [];
+
+        const allRegions = allItems.flatMap(i => splitCsv(pickField(i, ['Regions', 'regions'])));
+        const allThemes = allItems.flatMap(i => splitCsv(pickField(i, ['Knowledge_Themes', 'knowledge_themes'])));
+        const allMedia = allItems.map(i => String(pickField(i, ['Media_Type', 'media_type']) || '').trim());
+
+        populateOptions('regionFilter', allRegions);
+        populateOptions('themeFilter', allThemes);
+        populateOptions('mediaFilter', allMedia);
+        render();
+      } catch (err) {
+        console.error(err);
+        document.getElementById('countText').textContent = 'データ読み込みエラー';
+        document.getElementById('cardsGrid').innerHTML =
+          '<div class="empty">データの読み込みに失敗しました。GASのウェブアプリURL、デプロイの公開設定（「全員」）、およびシート名を確認してください。</div>';
+      }
+    }
+
+    ['regionFilter', 'themeFilter', 'mediaFilter', 'langFilter', 'sortSelect', 'searchInput'].forEach(id => {
+      document.getElementById(id).addEventListener('input', render);
+      document.getElementById(id).addEventListener('change', render);
+    });
+
+    init();
+  </script>
+</body>
+</html>
