@@ -3,221 +3,401 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>エジプト旅 事前知識コレクション</title>
+  <title>エジプト旅 事前知識アーカイブ</title>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; padding: 16px; background: #f6f6f2; color: #222; }
-    h2 { margin: 0 0 14px; font-size: 20px; }
-    .filter-section { background: #fff; border-radius: 12px; padding: 12px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
-    .filter-label { font-size: 13px; font-weight: bold; color: #444; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
-    .tab-group { display: flex; flex-wrap: wrap; gap: 6px; }
-    .tab-btn {
-      border: 1px solid #d0d5dd;
-      background: #fff;
-      color: #333;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 13px;
-      cursor: pointer;
-      transition: all 0.15s ease;
+    :root {
+      --bg: #f7f4ee;
+      --surface: #ffffff;
+      --text: #1f2421;
+      --muted: #5c6660;
+      --border: #e3ddd2;
+      --accent: #b45309;
+      --accent-soft: #fef3c7;
+      --yt-bg: #fef2f2;
+      --yt-text: #b91c1c;
     }
-    .tab-btn.active {
-      background: #1a56db;
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    header {
+      background: linear-gradient(135deg, #292524 0%, #78350f 100%);
       color: #fff;
-      border-color: #1a56db;
-      font-weight: bold;
+      padding: 28px 20px;
     }
-    .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 13px; color: #555; }
-    .reset-btn { border: none; background: #e5e7eb; color: #222; padding: 6px 12px; border-radius: 8px; font-size: 12px; cursor: pointer; }
-    .card { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
-    .tags { font-size: 12px; color: #555; margin-bottom: 6px; }
-    .title { font-size: 17px; font-weight: bold; margin: 0 0 8px; }
-    .summary { white-space: pre-line; font-size: 14px; line-height: 1.55; margin-bottom: 8px; }
-    .action-box { background: #fff8e6; padding: 8px 10px; border-radius: 8px; font-size: 13px; margin-bottom: 8px; }
-    .ts-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
-    .ts-link { display: inline-block; text-decoration: none; background: #eef4ff; color: #1a56db; padding: 6px 10px; border-radius: 6px; font-size: 13px; }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 1.5rem;
+    }
+    header p {
+      margin: 0;
+      color: #fde68a;
+      font-size: 0.92rem;
+    }
+    .controls {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin: 20px 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+    .control-group label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    select, input[type="search"] {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      background: #fff;
+      color: var(--text);
+    }
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 16px;
+      padding-bottom: 48px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+    }
+    .badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .badge-lang {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-weight: 600;
+    }
+    .badge-views {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--yt-bg);
+      color: var(--yt-text);
+      font-weight: 700;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 1.08rem;
+      line-height: 1.4;
+    }
+    .tags {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .summary {
+      margin: 0;
+      font-size: 0.9rem;
+      white-space: pre-line;
+    }
+    .action-box {
+      background: #fffbeb;
+      border-left: 3px solid var(--accent);
+      padding: 8px 10px;
+      border-radius: 4px;
+      font-size: 0.85rem;
+    }
+    .action-label {
+      font-weight: 700;
+      color: var(--accent);
+      display: block;
+      margin-bottom: 2px;
+    }
+    .card-footer {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .card-footer a {
+      color: var(--accent);
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .card-footer a:hover {
+      text-decoration: underline;
+    }
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 40px 16px;
+      background: var(--surface);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
   </style>
 </head>
 <body>
-  <h2>🇪🇬 エジプト旅 事前知識コレクション</h2>
-
-  <div class="filter-section">
-    <div class="filter-label">
-      <span>📍 地域タブ（複数選択可・未選択は全地域）</span>
+  <header>
+    <div class="container">
+      <h1>エジプト旅 事前知識アーカイブ</h1>
+      <p>YouTube・note・4travel・ブログ・TikTokから抽出した旅行前の実践知識</p>
     </div>
-    <div class="tab-group" id="regionTabs"></div>
-  </div>
+  </header>
 
-  <div class="filter-section">
-    <div class="filter-label">
-      <span>📚 知識テーマタブ（複数選択可・未選択は全テーマ）</span>
+  <main class="container">
+    <section class="controls" aria-label="絞り込みと並び替え">
+      <div class="control-group">
+        <label for="regionFilter">地域</label>
+        <select id="regionFilter">
+          <option value="">すべて</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="themeFilter">テーマ</label>
+        <select id="themeFilter">
+          <option value="">すべて</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="mediaFilter">メディア</label>
+        <select id="mediaFilter">
+          <option value="">すべて</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="langFilter">言語グループ</label>
+        <select id="langFilter">
+          <option value="">すべて</option>
+          <option value="日本語">日本語</option>
+          <option value="日本語以外">日本語以外</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="sortSelect">並び替え</label>
+        <select id="sortSelect">
+          <option value="default">シート順（新着・追加順）</option>
+          <option value="views_desc">再生回数が多い順</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="searchInput">キーワード検索</label>
+        <input id="searchInput" type="search" placeholder="例: ピラミッド、ビザ、詐欺" />
+      </div>
+    </section>
+
+    <div class="status-bar">
+      <span id="countText">読み込み中...</span>
     </div>
-    <div class="tab-group" id="themeTabs"></div>
-  </div>
 
-  <div class="filter-section">
-    <div class="filter-label">
-      <span>🌐 投稿者の言語（複数選択可・未選択はすべて）</span>
-    </div>
-    <div class="tab-group" id="langTabs"></div>
-  </div>
-
-  <div class="toolbar">
-    <span id="countText">読み込み中...</span>
-    <button class="reset-btn" id="resetBtn" type="button">選択をすべて解除</button>
-  </div>
-
-  <div id="results"></div>
+    <section id="cardsGrid" class="grid"></section>
+  </main>
 
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbxs0B5sdsXgkvbiIVuWOUE4ArvXhPXQVsJPhTxq4lM8AzpMlkgiRAfFijeoCpmXqXy_Nw/exec';
+    // ご自身のGASウェブアプリURL（.../exec）に差し替えてください
+    const GAS_WEBAPP_URL = 'YOUR_GAS_WEBAPP_URL_HERE';
 
-    const REGIONS = [
-      'カイロ・ギザ',
-      'ルクソール',
-      'アスワン',
-      'アブシンベル',
-      'ダハブ',
-      'フルガダ',
-      'シャルム・エル・シェイク',
-      'アレクサンドリア',
-      '砂漠・オアシス',
-      'エジプト全域'
-    ];
+    let allItems = [];
 
-    const THEMES = [
-      '歴史・神話',
-      '遺跡・建築の仕組み',
-      '文化・イスラムマナー',
-      '治安・詐欺パターン',
-      'お金・物価・チップ',
-      'グルメ・食文化',
-      '持ち物・準備'
-    ];
-
-    const LANGUAGES = [
-      '日本語',
-      '日本語以外'
-    ];
-
-    const selectedRegions = new Set();
-    const selectedThemes = new Set();
-    const selectedLangs = new Set();
-    let allData = [];
-
-    function createTabs(containerId, list, selectedSet) {
-      const container = document.getElementById(containerId);
-      container.innerHTML = '';
-      list.forEach(label => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'tab-btn';
-        btn.textContent = label;
-        btn.addEventListener('click', () => {
-          if (selectedSet.has(label)) {
-            selectedSet.delete(label);
-            btn.classList.remove('active');
-          } else {
-            selectedSet.add(label);
-            btn.classList.add('active');
-          }
-          render();
-        });
-        container.appendChild(btn);
-      });
+    function formatViewCount(raw) {
+      if (raw === undefined || raw === null || raw === '') return '';
+      const num = Number(String(raw).replace(/,/g, ''));
+      if (isNaN(num) || num <= 0) return '';
+      if (num >= 10000) {
+        return (num / 10000).toFixed(1).replace(/\.0$/, '') + '万回再生';
+      }
+      return num.toLocaleString('ja-JP') + '回再生';
     }
 
-    function extractYouTubeId(url) {
-      const m = (url || '').match(/(?:v=|youtu\.be\/)([A-Za-z0-9_-]{11})/);
-      return m ? m[1] : null;
+    function getNumericViewCount(item) {
+      const raw = item.view_count !== undefined && item.view_count !== ''
+        ? item.view_count
+        : item.View_Count;
+      const num = Number(String(raw || '').replace(/,/g, ''));
+      return isNaN(num) ? -1 : num;
     }
 
-    function timeToSeconds(timeStr) {
-      const parts = timeStr.split(':').map(Number);
-      if (parts.length === 2) return parts[0] * 60 + parts[1];
-      if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
-      return 0;
-    }
-
-    function renderTimestamps(tsText, url) {
-      if (!tsText) return '';
-      const vid = extractYouTubeId(url);
-      return tsText.split('\n').map(line => {
-        const match = line.trim().match(/^(\d{1,2}:\d{2}(?::\d{2})?)\s+(.*)$/);
-        if (!match) return `<div>${line}</div>`;
-        const sec = timeToSeconds(match[1]);
-        if (vid) {
-          return `<a class="ts-link" href="https://youtu.be/${vid}?t=${sec}" target="_blank" rel="noopener">▶ ${match[1]} ${match[2]}</a>`;
-        }
-        return `<div>▶ ${match[1]} ${match[2]}</div>`;
-      }).join('');
-    }
-
-    function matchesMultiSelection(cellValue, selectedSet) {
-      if (selectedSet.size === 0) return true;
-      const tags = String(cellValue || '')
-        .split(',')
+    function splitCsv(val) {
+      return String(val || '')
+        .split(/[,、\n]+/)
         .map(s => s.trim())
         .filter(Boolean);
-      return tags.some(tag => selectedSet.has(tag));
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function populateOptions(selectId, values) {
+      const select = document.getElementById(selectId);
+      const unique = Array.from(new Set(values)).filter(Boolean);
+      unique.forEach(v => {
+        const opt = document.createElement('option');
+        opt.value = v;
+        opt.textContent = v;
+        select.appendChild(opt);
+      });
     }
 
     function render() {
-      const filtered = allData.filter(item => {
-        const regionSource = item.regions || '';
-        const themeSource = item.knowledgeThemes || item.categories || '';
-        const langSource = item.languageGroup || '日本語以外';
-        return matchesMultiSelection(regionSource, selectedRegions) &&
-               matchesMultiSelection(themeSource, selectedThemes) &&
-               matchesMultiSelection(langSource, selectedLangs);
+      const region = document.getElementById('regionFilter').value;
+      const theme = document.getElementById('themeFilter').value;
+      const media = document.getElementById('mediaFilter').value;
+      const lang = document.getElementById('langFilter').value;
+      const sort = document.getElementById('sortSelect').value;
+      const kw = document.getElementById('searchInput').value.trim().toLowerCase();
+
+      let filtered = allItems.filter(item => {
+        const regions = splitCsv(item.Regions);
+        const themes = splitCsv(item.Knowledge_Themes);
+        const itemMedia = String(item.Media_Type || '').trim();
+        const itemLang = String(item.language_group || '').trim();
+
+        if (region && !regions.includes(region)) return false;
+        if (theme && !themes.includes(theme)) return false;
+        if (media && itemMedia !== media) return false;
+        if (lang && itemLang !== lang) return false;
+
+        if (kw) {
+          const haystack = [
+            item.Catch_Title,
+            item.Summary_3lines,
+            item.Pre_Trip_Action,
+            item.Regions,
+            item.Knowledge_Themes,
+            item.Mentioned_Places,
+            item.Sub_Topics
+          ].join(' ').toLowerCase();
+          if (!haystack.includes(kw)) return false;
+        }
+        return true;
       });
 
-      document.getElementById('countText').textContent = `表示件数: ${filtered.length} 件（全 ${allData.length} 件）`;
-      const container = document.getElementById('results');
+      if (sort === 'views_desc') {
+        filtered = filtered.slice().sort((a, b) => getNumericViewCount(b) - getNumericViewCount(a));
+      }
+
+      document.getElementById('countText').textContent = `${filtered.length} 件表示（全 ${allItems.length} 件）`;
+      const grid = document.getElementById('cardsGrid');
 
       if (filtered.length === 0) {
-        container.innerHTML = '<p>選択した条件に一致する記事がありません。「選択をすべて解除」を押すか別のタブを選んでください。</p>';
+        grid.innerHTML = '<div class="empty">条件に一致する記事・動画が見つかりませんでした。</div>';
         return;
       }
 
-      container.innerHTML = filtered.map(item => {
-        const themeText = item.knowledgeThemes || item.categories || '';
-        const actionText = item.preTripAction || item.tipsForJapanese || '';
-        const langText = item.languageGroup || '日本語以外';
+      grid.innerHTML = filtered.map(item => {
+        const mediaLabel = escapeHtml(item.Media_Type || '情報');
+        const langLabel = escapeHtml(item.language_group || '');
+        const viewFormatted = formatViewCount(
+          item.view_count !== undefined && item.view_count !== '' ? item.view_count : item.View_Count
+        );
+        const viewBadge = viewFormatted
+          ? `<span class="badge-views">▶ ${escapeHtml(viewFormatted)}</span>`
+          : '';
+        const title = escapeHtml(item.Catch_Title || item.URL || '無題');
+        const regionsText = escapeHtml(item.Regions || '');
+        const themesText = escapeHtml(item.Knowledge_Themes || '');
+        const summary = escapeHtml(item.Summary_3lines || '');
+        const action = escapeHtml(item.Pre_Trip_Action || '');
+        const pubDate = escapeHtml(item.Published_Date || '');
+        const url = escapeHtml(item.URL || '#');
+
         return `
-          <div class="card">
-            <div class="tags">[${item.mediaType || '情報'}・${langText}] ${item.regions || '未分類'} ｜ ${themeText || '未分類'} ${item.contentStyle ? '｜ ' + item.contentStyle : ''}</div>
-            <div class="title">${item.catchTitle || 'タイトル未設定'}</div>
-            <div class="summary">${item.summary3lines || ''}</div>
-            ${actionText ? `<div class="action-box">🎒 <strong>出発前メモ:</strong> ${actionText}</div>` : ''}
-            <div class="ts-list">${renderTimestamps(item.timestamps, item.url)}</div>
-            <div style="margin-top:8px;"><a href="${item.url}" target="_blank" rel="noopener">元コンテンツを開く</a></div>
-          </div>
+          <article class="card">
+            <div class="meta-row">
+              <span class="badge">${mediaLabel}</span>
+              ${langLabel ? `<span class="badge-lang">${langLabel}</span>` : ''}
+              ${viewBadge}
+            </div>
+            <h2 class="card-title">${title}</h2>
+            <div class="tags">
+              ${regionsText ? `<div><strong>地域:</strong> ${regionsText}</div>` : ''}
+              ${themesText ? `<div><strong>テーマ:</strong> ${themesText}</div>` : ''}
+            </div>
+            ${summary ? `<p class="summary">${summary}</p>` : ''}
+            ${action ? `<div class="action-box"><span class="action-label">出発前のアクション</span>${action}</div>` : ''}
+            <div class="card-footer">
+              <span>${pubDate}</span>
+              <a href="${url}" target="_blank" rel="noopener noreferrer">元コンテンツを開く →</a>
+            </div>
+          </article>
         `;
       }).join('');
     }
 
-    document.getElementById('resetBtn').addEventListener('click', () => {
-      selectedRegions.clear();
-      selectedThemes.clear();
-      selectedLangs.clear();
-      document.querySelectorAll('.tab-btn.active').forEach(btn => btn.classList.remove('active'));
-      render();
+    async function init() {
+      try {
+        const res = await fetch(GAS_WEBAPP_URL);
+        const data = await res.json();
+        allItems = Array.isArray(data.items) ? data.items : [];
+
+        const allRegions = allItems.flatMap(i => splitCsv(i.Regions));
+        const allThemes = allItems.flatMap(i => splitCsv(i.Knowledge_Themes));
+        const allMedia = allItems.map(i => String(i.Media_Type || '').trim());
+
+        populateOptions('regionFilter', allRegions);
+        populateOptions('themeFilter', allThemes);
+        populateOptions('mediaFilter', allMedia);
+        render();
+      } catch (err) {
+        console.error(err);
+        document.getElementById('countText').textContent = 'データ読み込みエラー';
+        document.getElementById('cardsGrid').innerHTML =
+          '<div class="empty">データの読み込みに失敗しました。GASのウェブアプリURLと公開設定を確認してください。</div>';
+      }
+    }
+
+    ['regionFilter', 'themeFilter', 'mediaFilter', 'langFilter', 'sortSelect', 'searchInput'].forEach(id => {
+      document.getElementById(id).addEventListener('input', render);
+      document.getElementById(id).addEventListener('change', render);
     });
 
-    createTabs('regionTabs', REGIONS, selectedRegions);
-    createTabs('themeTabs', THEMES, selectedThemes);
-    createTabs('langTabs', LANGUAGES, selectedLangs);
-
-    fetch(API_URL)
-      .then(res => res.json())
-      .then(data => {
-        allData = Array.isArray(data) ? data : [];
-        render();
-      })
-      .catch(() => {
-        document.getElementById('countText').textContent = '読み込みエラー';
-        document.getElementById('results').innerHTML = '<p>データの読み込みに失敗しました。GASのウェブアプリURLと公開設定を確認してください。</p>';
-      });
+    init();
   </script>
 </body>
 </html>
