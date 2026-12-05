@@ -50,7 +50,7 @@
       padding: 16px;
       margin: 20px 0;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
       gap: 14px;
       align-items: start;
     }
@@ -239,18 +239,21 @@
         <div id="themeFilterGroup" class="checkbox-group"></div>
       </div>
       <div class="control-group">
-        <label class="group-label" for="mediaFilter">メディア</label>
-        <select id="mediaFilter">
-          <option value="">すべて</option>
-        </select>
+        <label class="group-label">メディア（複数選択可）</label>
+        <div id="mediaFilterGroup" class="checkbox-group"></div>
       </div>
       <div class="control-group">
-        <label class="group-label" for="langFilter">言語グループ</label>
-        <select id="langFilter">
-          <option value="">すべて</option>
-          <option value="日本語">日本語</option>
-          <option value="日本語以外">日本語以外</option>
-        </select>
+        <label class="group-label">言語グループ（複数選択可）</label>
+        <div id="langFilterGroup" class="checkbox-group">
+          <label class="checkbox-item" for="lang_0">
+            <input type="checkbox" id="lang_0" value="日本語" />
+            <span>日本語</span>
+          </label>
+          <label class="checkbox-item" for="lang_1">
+            <input type="checkbox" id="lang_1" value="日本語以外" />
+            <span>日本語以外</span>
+          </label>
+        </div>
       </div>
       <div class="control-group">
         <label class="group-label" for="sortSelect">並び替え</label>
@@ -320,17 +323,6 @@
         .replace(/"/g, '&quot;');
     }
 
-    function populateSelectOptions(selectId, values) {
-      const select = document.getElementById(selectId);
-      const unique = Array.from(new Set(values)).filter(Boolean);
-      unique.forEach(v => {
-        const opt = document.createElement('option');
-        opt.value = v;
-        opt.textContent = v;
-        select.appendChild(opt);
-      });
-    }
-
     function populateCheckboxes(containerId, namePrefix, values) {
       const container = document.getElementById(containerId);
       const unique = Array.from(new Set(values)).filter(Boolean);
@@ -358,8 +350,8 @@
     function render() {
       const selectedRegions = getCheckedValues('regionFilterGroup');
       const selectedThemes = getCheckedValues('themeFilterGroup');
-      const media = document.getElementById('mediaFilter').value;
-      const lang = document.getElementById('langFilter').value;
+      const selectedMedia = getCheckedValues('mediaFilterGroup');
+      const selectedLangs = getCheckedValues('langFilterGroup');
       const sort = document.getElementById('sortSelect').value;
       const kw = document.getElementById('searchInput').value.trim().toLowerCase();
 
@@ -378,8 +370,12 @@
         if (selectedThemes.length > 0 && !themes.some(t => selectedThemes.includes(t))) {
           return false;
         }
-        if (media && itemMedia !== media) return false;
-        if (lang && itemLang !== lang) return false;
+        if (selectedMedia.length > 0 && !selectedMedia.includes(itemMedia)) {
+          return false;
+        }
+        if (selectedLangs.length > 0 && !selectedLangs.includes(itemLang)) {
+          return false;
+        }
 
         if (kw) {
           const haystack = [
@@ -461,8 +457,6 @@
       document.querySelectorAll('.checkbox-group input[type="checkbox"]').forEach(cb => {
         cb.checked = false;
       });
-      document.getElementById('mediaFilter').value = '';
-      document.getElementById('langFilter').value = '';
       document.getElementById('sortSelect').value = 'default';
       document.getElementById('searchInput').value = '';
       render();
@@ -487,10 +481,14 @@
         const allRegions = allItems.flatMap(i => splitCsv(pickField(i, ['Regions', 'regions'])));
         const allThemes = allItems.flatMap(i => splitCsv(pickField(i, ['Knowledge_Themes', 'knowledge_themes'])));
         const allMedia = allItems.map(i => String(pickField(i, ['Media_Type', 'media_type']) || '').trim());
+        const allLangs = allItems.map(i => String(pickField(i, ['language_group', 'Language_Group']) || '').trim());
 
         populateCheckboxes('regionFilterGroup', 'reg', allRegions);
         populateCheckboxes('themeFilterGroup', 'thm', allThemes);
-        populateSelectOptions('mediaFilter', allMedia);
+        populateCheckboxes('mediaFilterGroup', 'med', allMedia);
+        if (allLangs.some(Boolean)) {
+          populateCheckboxes('langFilterGroup', 'lng', allLangs);
+        }
         render();
       } catch (err) {
         console.error(err);
@@ -500,7 +498,10 @@
       }
     }
 
-    ['mediaFilter', 'langFilter', 'sortSelect', 'searchInput'].forEach(id => {
+    document.querySelectorAll('#langFilterGroup input[type="checkbox"]').forEach(cb => {
+      cb.addEventListener('change', render);
+    });
+    ['sortSelect', 'searchInput'].forEach(id => {
       document.getElementById(id).addEventListener('input', render);
       document.getElementById(id).addEventListener('change', render);
     });
