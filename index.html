@@ -218,14 +218,13 @@
       flex-shrink: 0;
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      width: 36px;
-      height: 36px;
+      gap: 4px;
+      padding: 5px 10px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: #fff;
       color: var(--muted);
-      font-size: 1.15rem;
+      font-size: 0.85rem;
       line-height: 1;
       cursor: pointer;
       transition: transform 0.12s ease, background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
@@ -234,12 +233,19 @@
       border-color: var(--heart-active);
       color: var(--heart-active);
       background: var(--heart-soft);
-      transform: scale(1.06);
+      transform: scale(1.04);
     }
     .like-btn.is-liked {
       border-color: var(--heart-active);
       background: var(--heart-soft);
       color: var(--heart-active);
+      font-weight: 700;
+    }
+    .like-icon {
+      font-size: 1.05rem;
+    }
+    .like-count {
+      font-variant-numeric: tabular-nums;
     }
     .card-title {
       margin: 0;
@@ -337,6 +343,7 @@
         <select id="sortSelect">
           <option value="default">シート順（新着・追加順）</option>
           <option value="views_desc">再生回数が多い順</option>
+          <option value="likes_desc">いいね数が多い順</option>
         </select>
       </div>
       <div class="control-group">
@@ -385,10 +392,18 @@
     }
 
     function getItemKey(item, fallbackIdx) {
+      const explicitKey = String(pickField(item, ['item_key', 'Item_Key']) || '').trim();
+      if (explicitKey) return explicitKey;
       const url = String(pickField(item, ['URL', 'url']) || '').trim();
       if (url) return url;
       const title = String(pickField(item, ['Catch_Title', 'catch_title']) || '').trim();
       return title ? `${title}__${fallbackIdx}` : `item_${fallbackIdx}`;
+    }
+
+    function getSharedLikeCount(item) {
+      const raw = pickField(item, ['like_count', 'Like_Count', 'likeCount']);
+      const num = Number(raw);
+      return isNaN(num) ? 0 : Math.max(0, Math.floor(num));
     }
 
     function updateFavCounter() {
@@ -456,6 +471,19 @@
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
+    }
+
+    async function sendLikeDeltaToGas(itemKey, delta) {
+      try {
+        await fetch(GAS_WEBAPP_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ itemKey: itemKey, delta: delta })
+        });
+      } catch (err) {
+        console.error('Failed to sync like to GAS:', err);
+      }
     }
 
     function syncCheckboxVisuals() {
@@ -560,6 +588,8 @@
 
       if (sort === 'views_desc') {
         filtered = filtered.slice().sort((a, b) => getNumericViewCount(b) - getNumericViewCount(a));
+      } else if (sort === 'likes_desc') {
+        filtered = filtered.slice().sort((a, b) => getSharedLikeCount(b) - getSharedLikeCount(a));
       }
 
       document.getElementById('countText').textContent = `${filtered.length} 件表示（全 ${allItems.length} 件）`;
@@ -573,6 +603,7 @@
       grid.innerHTML = filtered.map((item, idx) => {
         const key = getItemKey(item, idx);
         const isLiked = likedIds.has(key);
+        const likeCount = getSharedLikeCount(item);
         const mediaVal = pickField(item, ['Media_Type', 'media_type']) || '情報';
         const langVal = pickField(item, ['language_group', 'Language_Group']);
         const viewRaw = pickField(item, ['view_count', 'View_Count', 'viewCount']);
@@ -611,9 +642,12 @@
                 class="like-btn ${isLiked ? 'is-liked' : ''}"
                 data-like-key="${escapeHtml(key)}"
                 aria-pressed="${isLiked ? 'true' : 'false'}"
-                aria-label="${isLiked ? 'いいねを解除' : 'いいねする'}"
+                aria-label="${isLiked ? 'いいねを解除' : 'いいねする'}（現在 ${likeCount} 件）"
                 title="${isLiked ? 'いいねを解除' : 'いいねする'}"
-              >${isLiked ? '♥' : '♡'}</button>
+              >
+                <span class="like-icon">${isLiked ? '♥' : '♡'}</span>
+                <span class="like-count">${likeCount}</span>
+              </button>
             </div>
             <h2 class="card-title">${title}</h2>
             <div class="tags">
@@ -631,16 +665,29 @@
       }).join('');
 
       grid.querySelectorAll('.like-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', async () => {
           const k = btn.getAttribute('data-like-key');
           if (!k) return;
+
+          const targetItem = allItems.find((it, i) => getItemKey(it, i) === k);
+          const currentCount = targetItem ? getSharedLikeCount(targetItem) : 0;
+
+          let delta = 1;
           if (likedIds.has(k)) {
             likedIds.delete(k);
+            delta = -1;
           } else {
             likedIds.add(k);
+            delta = 1;
           }
+
+          if (targetItem) {
+            targetItem.like_count = Math.max(0, currentCount + delta);
+          }
+
           saveFavorites();
           render();
+          await sendLikeDeltaToGas(k, delta);
         });
       });
     }
