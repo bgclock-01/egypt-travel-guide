@@ -18,6 +18,8 @@
       --selected-text: #ffffff;
       --yt-bg: #fef2f2;
       --yt-text: #b91c1c;
+      --heart-active: #e11d48;
+      --heart-soft: #ffe4e6;
     }
     * { box-sizing: border-box; }
     body {
@@ -96,7 +98,6 @@
     .checkbox-item input[type="checkbox"] {
       margin: 0;
       cursor: pointer;
-      accent-color: var(--selected-text);
     }
     .checkbox-item.is-checked,
     .checkbox-item:has(input[type="checkbox"]:checked) {
@@ -119,10 +120,36 @@
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 10px;
       margin-bottom: 14px;
       font-size: 0.88rem;
       color: var(--muted);
+    }
+    .status-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .fav-only-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 0.82rem;
+      cursor: pointer;
+      user-select: none;
+    }
+    .fav-only-label.is-checked,
+    .fav-only-label:has(input[type="checkbox"]:checked) {
+      background: var(--heart-soft);
+      border-color: var(--heart-active);
+      color: var(--heart-active);
+      font-weight: 700;
     }
     .reset-btn {
       background: #fff;
@@ -153,6 +180,12 @@
       gap: 10px;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
     }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
     .meta-row {
       display: flex;
       flex-wrap: wrap;
@@ -180,6 +213,33 @@
       background: var(--yt-bg);
       color: var(--yt-text);
       font-weight: 700;
+    }
+    .like-btn {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      font-size: 1.15rem;
+      line-height: 1;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .like-btn:hover {
+      border-color: var(--heart-active);
+      color: var(--heart-active);
+      background: var(--heart-soft);
+      transform: scale(1.06);
+    }
+    .like-btn.is-liked {
+      border-color: var(--heart-active);
+      background: var(--heart-soft);
+      color: var(--heart-active);
     }
     .card-title {
       margin: 0;
@@ -287,7 +347,13 @@
 
     <div class="status-bar">
       <span id="countText">読み込み中...</span>
-      <button id="resetBtn" class="reset-btn" type="button">条件をリセット</button>
+      <div class="status-actions">
+        <label class="fav-only-label" for="favOnlyCheckbox">
+          <input type="checkbox" id="favOnlyCheckbox" />
+          <span>♥ いいねのみ表示（<span id="favCountText">0</span>）</span>
+        </label>
+        <button id="resetBtn" class="reset-btn" type="button">条件をリセット</button>
+      </div>
     </div>
 
     <section id="cardsGrid" class="grid"></section>
@@ -296,8 +362,40 @@
   <script>
     // ご自身のGASウェブアプリURL（https://script.google.com/macros/s/.../exec）に差し替えてください
     const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxs0B5sdsXgkvbiIVuWOUE4ArvXhPXQVsJPhTxq4lM8AzpMlkgiRAfFijeoCpmXqXy_Nw/exec';
+    const FAVORITES_STORAGE_KEY = 'egypt_travel_guide_likes_v1';
 
     let allItems = [];
+    let likedIds = loadFavorites();
+
+    function loadFavorites() {
+      try {
+        const raw = localStorage.getItem(FAVORITES_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return new Set(Array.isArray(parsed) ? parsed : []);
+      } catch (e) {
+        return new Set();
+      }
+    }
+
+    function saveFavorites() {
+      try {
+        localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(Array.from(likedIds)));
+      } catch (e) {
+        console.error('Failed to save favorites:', e);
+      }
+    }
+
+    function getItemKey(item, fallbackIdx) {
+      const url = String(pickField(item, ['URL', 'url']) || '').trim();
+      if (url) return url;
+      const title = String(pickField(item, ['Catch_Title', 'catch_title']) || '').trim();
+      return title ? `${title}__${fallbackIdx}` : `item_${fallbackIdx}`;
+    }
+
+    function updateFavCounter() {
+      const el = document.getElementById('favCountText');
+      if (el) el.textContent = String(likedIds.size);
+    }
 
     function pickField(item, keys) {
       for (let i = 0; i < keys.length; i++) {
@@ -347,6 +445,11 @@
           label.classList.toggle('is-checked', input.checked);
         }
       });
+      const favLabel = document.querySelector('.fav-only-label');
+      const favCb = document.getElementById('favOnlyCheckbox');
+      if (favLabel && favCb) {
+        favLabel.classList.toggle('is-checked', favCb.checked);
+      }
     }
 
     function bindCheckboxVisuals() {
@@ -383,14 +486,22 @@
     }
 
     function render() {
+      updateFavCounter();
+
       const selectedRegions = getCheckedValues('regionFilterGroup');
       const selectedThemes = getCheckedValues('themeFilterGroup');
       const selectedMedia = getCheckedValues('mediaFilterGroup');
       const selectedLangs = getCheckedValues('langFilterGroup');
+      const favOnly = document.getElementById('favOnlyCheckbox').checked;
       const sort = document.getElementById('sortSelect').value;
       const kw = document.getElementById('searchInput').value.trim().toLowerCase();
 
-      let filtered = allItems.filter(item => {
+      let filtered = allItems.filter((item, idx) => {
+        const key = getItemKey(item, idx);
+        if (favOnly && !likedIds.has(key)) {
+          return false;
+        }
+
         const regionsVal = pickField(item, ['Regions', 'regions']);
         const themesVal = pickField(item, ['Knowledge_Themes', 'knowledge_themes']);
         const itemMedia = String(pickField(item, ['Media_Type', 'media_type']) || '').trim();
@@ -439,7 +550,9 @@
         return;
       }
 
-      grid.innerHTML = filtered.map(item => {
+      grid.innerHTML = filtered.map((item, idx) => {
+        const key = getItemKey(item, idx);
+        const isLiked = likedIds.has(key);
         const mediaVal = pickField(item, ['Media_Type', 'media_type']) || '情報';
         const langVal = pickField(item, ['language_group', 'Language_Group']);
         const viewRaw = pickField(item, ['view_count', 'View_Count', 'viewCount']);
@@ -467,10 +580,20 @@
 
         return `
           <article class="card">
-            <div class="meta-row">
-              <span class="badge">${mediaLabel}</span>
-              ${langLabel ? `<span class="badge-lang">${langLabel}</span>` : ''}
-              ${viewBadge}
+            <div class="card-top">
+              <div class="meta-row">
+                <span class="badge">${mediaLabel}</span>
+                ${langLabel ? `<span class="badge-lang">${langLabel}</span>` : ''}
+                ${viewBadge}
+              </div>
+              <button
+                type="button"
+                class="like-btn ${isLiked ? 'is-liked' : ''}"
+                data-like-key="${escapeHtml(key)}"
+                aria-pressed="${isLiked ? 'true' : 'false'}"
+                aria-label="${isLiked ? 'いいねを解除' : 'いいねする'}"
+                title="${isLiked ? 'いいねを解除' : 'いいねする'}"
+              >${isLiked ? '♥' : '♡'}</button>
             </div>
             <h2 class="card-title">${title}</h2>
             <div class="tags">
@@ -486,12 +609,27 @@
           </article>
         `;
       }).join('');
+
+      grid.querySelectorAll('.like-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const k = btn.getAttribute('data-like-key');
+          if (!k) return;
+          if (likedIds.has(k)) {
+            likedIds.delete(k);
+          } else {
+            likedIds.add(k);
+          }
+          saveFavorites();
+          render();
+        });
+      });
     }
 
     function resetFilters() {
       document.querySelectorAll('.checkbox-group input[type="checkbox"]').forEach(cb => {
         cb.checked = false;
       });
+      document.getElementById('favOnlyCheckbox').checked = false;
       document.getElementById('sortSelect').value = 'default';
       document.getElementById('searchInput').value = '';
       syncCheckboxVisuals();
@@ -499,6 +637,7 @@
     }
 
     async function init() {
+      updateFavCounter();
       bindCheckboxVisuals();
 
       if (!GAS_WEBAPP_URL || GAS_WEBAPP_URL.includes('YOUR_GAS_WEBAPP_URL_HERE')) {
@@ -537,6 +676,10 @@
       }
     }
 
+    document.getElementById('favOnlyCheckbox').addEventListener('change', () => {
+      syncCheckboxVisuals();
+      render();
+    });
     ['sortSelect', 'searchInput'].forEach(id => {
       document.getElementById(id).addEventListener('input', render);
       document.getElementById(id).addEventListener('change', render);
