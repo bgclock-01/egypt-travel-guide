@@ -582,4 +582,132 @@
         const themesVal = pickField(item, ['Knowledge_Themes', 'knowledge_themes']);
         const summaryVal = pickField(item, ['Summary_3lines', 'summary_3lines']);
         const actionVal = pickField(item, ['Pre_Trip_Action', 'pre_trip_action']);
-        const pubDateVal = formatDateOnly(pickField(item, ['Published_Date
+        const pubDateVal = formatDateOnly(pickField(item, ['Published_Date', 'published_date']));
+        const urlVal = pickField(item, ['URL', 'url']) || '#';
+
+        const mediaLabel = escapeHtml(mediaVal);
+        const langLabel = escapeHtml(langVal);
+        const viewFormatted = formatViewCount(viewRaw);
+        const viewBadge = viewFormatted
+          ? `<span class="badge-views">▶ ${escapeHtml(viewFormatted)}</span>`
+          : '';
+        const title = escapeHtml(titleVal);
+        const regionsText = escapeHtml(regionsVal);
+        const themesText = escapeHtml(themesVal);
+        const summary = escapeHtml(summaryVal);
+        const action = escapeHtml(actionVal);
+        const pubDate = escapeHtml(pubDateVal);
+        const url = escapeHtml(urlVal);
+
+        return `
+          <article class="card">
+            <div class="card-top">
+              <div class="meta-row">
+                <span class="badge">${mediaLabel}</span>
+                ${langLabel ? `<span class="badge-lang">${langLabel}</span>` : ''}
+                ${viewBadge}
+              </div>
+              <button
+                type="button"
+                class="like-btn ${isLiked ? 'is-liked' : ''}"
+                data-like-key="${escapeHtml(key)}"
+                aria-pressed="${isLiked ? 'true' : 'false'}"
+                aria-label="${isLiked ? 'いいねを解除' : 'いいねする'}"
+                title="${isLiked ? 'いいねを解除' : 'いいねする'}"
+              >${isLiked ? '♥' : '♡'}</button>
+            </div>
+            <h2 class="card-title">${title}</h2>
+            <div class="tags">
+              ${regionsText ? `<div><strong>地域:</strong> ${regionsText}</div>` : ''}
+              ${themesText ? `<div><strong>テーマ:</strong> ${themesText}</div>` : ''}
+            </div>
+            ${summary ? `<p class="summary">${summary}</p>` : ''}
+            ${action ? `<div class="action-box"><span class="action-label">出発前のアクション</span>${action}</div>` : ''}
+            <div class="card-footer">
+              <span>${pubDate}</span>
+              <a href="${url}" target="_blank" rel="noopener noreferrer">元コンテンツを開く →</a>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.like-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const k = btn.getAttribute('data-like-key');
+          if (!k) return;
+          if (likedIds.has(k)) {
+            likedIds.delete(k);
+          } else {
+            likedIds.add(k);
+          }
+          saveFavorites();
+          render();
+        });
+      });
+    }
+
+    function resetFilters() {
+      document.querySelectorAll('.checkbox-group input[type="checkbox"]').forEach(cb => {
+        cb.checked = false;
+      });
+      document.getElementById('favOnlyCheckbox').checked = false;
+      document.getElementById('sortSelect').value = 'default';
+      document.getElementById('searchInput').value = '';
+      syncCheckboxVisuals();
+      render();
+    }
+
+    async function init() {
+      updateFavCounter();
+      bindCheckboxVisuals();
+
+      if (!GAS_WEBAPP_URL || GAS_WEBAPP_URL.includes('YOUR_GAS_WEBAPP_URL_HERE')) {
+        document.getElementById('countText').textContent = 'URL未設定';
+        document.getElementById('cardsGrid').innerHTML =
+          '<div class="empty">index.html 内の GAS_WEBAPP_URL に、GASのウェブアプリURL（.../exec）を設定してください。</div>';
+        return;
+      }
+
+      try {
+        const res = await fetch(GAS_WEBAPP_URL);
+        if (!res.ok) {
+          throw new Error('HTTP ' + res.status);
+        }
+        const data = await res.json();
+        allItems = Array.isArray(data.items) ? data.items : [];
+
+        const allRegions = allItems.flatMap(i => splitCsv(pickField(i, ['Regions', 'regions'])));
+        const allThemes = allItems.flatMap(i => splitCsv(pickField(i, ['Knowledge_Themes', 'knowledge_themes'])));
+        const allMedia = allItems.map(i => String(pickField(i, ['Media_Type', 'media_type']) || '').trim());
+        const allLangs = allItems.map(i => String(pickField(i, ['language_group', 'Language_Group']) || '').trim());
+
+        populateCheckboxes('regionFilterGroup', 'reg', allRegions);
+        populateCheckboxes('themeFilterGroup', 'thm', allThemes);
+        populateCheckboxes('mediaFilterGroup', 'med', allMedia);
+        if (allLangs.some(Boolean)) {
+          populateCheckboxes('langFilterGroup', 'lng', allLangs);
+        }
+        bindCheckboxVisuals();
+        render();
+      } catch (err) {
+        console.error(err);
+        document.getElementById('countText').textContent = 'データ読み込みエラー';
+        document.getElementById('cardsGrid').innerHTML =
+          '<div class="empty">データの読み込みに失敗しました。GASのウェブアプリURL、デプロイの公開設定（「全員」）、およびシート名を確認してください。</div>';
+      }
+    }
+
+    document.getElementById('favOnlyCheckbox').addEventListener('change', () => {
+      syncCheckboxVisuals();
+      render();
+    });
+    ['sortSelect', 'searchInput'].forEach(id => {
+      document.getElementById(id).addEventListener('input', render);
+      document.getElementById(id).addEventListener('change', render);
+    });
+    document.getElementById('resetBtn').addEventListener('click', resetFilters);
+
+    init();
+  </script>
+</body>
+</html>
