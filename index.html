@@ -13,6 +13,9 @@
       --border: #e3ddd2;
       --accent: #b45309;
       --accent-soft: #fef3c7;
+      --selected-bg: #b45309;
+      --selected-border: #92400e;
+      --selected-text: #ffffff;
       --yt-bg: #fef2f2;
       --yt-text: #b91c1c;
     }
@@ -75,18 +78,32 @@
     .checkbox-item {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
       font-size: 0.82rem;
       background: #fff;
+      color: var(--text);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 2px 9px;
+      padding: 3px 10px;
       cursor: pointer;
       user-select: none;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .checkbox-item:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
     }
     .checkbox-item input[type="checkbox"] {
       margin: 0;
       cursor: pointer;
+      accent-color: var(--selected-text);
+    }
+    .checkbox-item.is-checked,
+    .checkbox-item:has(input[type="checkbox"]:checked) {
+      background: var(--selected-bg);
+      border-color: var(--selected-border);
+      color: var(--selected-text);
+      font-weight: 700;
     }
     select, input[type="search"] {
       width: 100%;
@@ -323,6 +340,28 @@
         .replace(/"/g, '&quot;');
     }
 
+    function syncCheckboxVisuals() {
+      document.querySelectorAll('.checkbox-item').forEach(label => {
+        const input = label.querySelector('input[type="checkbox"]');
+        if (input) {
+          label.classList.toggle('is-checked', input.checked);
+        }
+      });
+    }
+
+    function bindCheckboxVisuals() {
+      document.querySelectorAll('.checkbox-group input[type="checkbox"]').forEach(cb => {
+        cb.removeEventListener('change', onCheckboxChange);
+        cb.addEventListener('change', onCheckboxChange);
+      });
+      syncCheckboxVisuals();
+    }
+
+    function onCheckboxChange() {
+      syncCheckboxVisuals();
+      render();
+    }
+
     function populateCheckboxes(containerId, namePrefix, values) {
       const container = document.getElementById(containerId);
       const unique = Array.from(new Set(values)).filter(Boolean);
@@ -335,10 +374,6 @@
           </label>
         `;
       }).join('');
-
-      container.querySelectorAll('input[type="checkbox"]').forEach(cb => {
-        cb.addEventListener('change', render);
-      });
     }
 
     function getCheckedValues(containerId) {
@@ -459,10 +494,13 @@
       });
       document.getElementById('sortSelect').value = 'default';
       document.getElementById('searchInput').value = '';
+      syncCheckboxVisuals();
       render();
     }
 
     async function init() {
+      bindCheckboxVisuals();
+
       if (!GAS_WEBAPP_URL || GAS_WEBAPP_URL.includes('YOUR_GAS_WEBAPP_URL_HERE')) {
         document.getElementById('countText').textContent = 'URL未設定';
         document.getElementById('cardsGrid').innerHTML =
@@ -489,6 +527,7 @@
         if (allLangs.some(Boolean)) {
           populateCheckboxes('langFilterGroup', 'lng', allLangs);
         }
+        bindCheckboxVisuals();
         render();
       } catch (err) {
         console.error(err);
@@ -498,9 +537,6 @@
       }
     }
 
-    document.querySelectorAll('#langFilterGroup input[type="checkbox"]').forEach(cb => {
-      cb.addEventListener('change', render);
-    });
     ['sortSelect', 'searchInput'].forEach(id => {
       document.getElementById(id).addEventListener('input', render);
       document.getElementById(id).addEventListener('change', render);
