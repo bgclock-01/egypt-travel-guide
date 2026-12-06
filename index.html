@@ -60,6 +60,24 @@
       padding: 8px 14px;
       font-size: 0.78rem;
     }
+    .site-guide {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-top: 12px;
+      font-size: 0.88rem;
+      color: var(--text);
+    }
+    .site-guide h2 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+      color: var(--accent);
+    }
+    .site-guide p {
+      margin: 0;
+      color: var(--muted);
+    }
     .controls {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -341,6 +359,62 @@
       border: 1px solid var(--border);
       color: var(--muted);
     }
+    footer.site-footer {
+      background: #292524;
+      color: #e7e5e4;
+      padding: 28px 16px 40px;
+      font-size: 0.84rem;
+    }
+    .footer-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    .footer-details {
+      background: #1c1917;
+      border: 1px solid #44403c;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 10px;
+    }
+    .footer-details summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: #fde68a;
+      list-style: none;
+    }
+    .footer-details summary::-webkit-details-marker {
+      display: none;
+    }
+    .footer-details summary::before {
+      content: "▶ ";
+      font-size: 0.75rem;
+    }
+    .footer-details[open] summary::before {
+      content: "▼ ";
+    }
+    .footer-details-body {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #44403c;
+      color: #d6d3d1;
+      line-height: 1.7;
+    }
+    .footer-details-body h3 {
+      margin: 12px 0 4px;
+      font-size: 0.9rem;
+      color: #fff;
+    }
+    .footer-details-body h3:first-child {
+      margin-top: 0;
+    }
+    .footer-details-body p {
+      margin: 0 0 8px;
+    }
+    .footer-copy {
+      margin-top: 16px;
+      color: #a8a29e;
+      font-size: 0.78rem;
+    }
   </style>
 </head>
 <body>
@@ -355,6 +429,13 @@
     <div class="pr-notice" role="note">
       ※本ページにはアフィリエイト広告（PR）が含まれます。地域やテーマに関連する現地ツアー・通信手段（eSIM）の案内リンクを自動表示しています。
     </div>
+
+    <section class="site-guide" aria-label="当アーカイブについて">
+      <h2>このサイトの使い方・編集方針</h2>
+      <p>
+        当サイト「エジプト旅 事前知識アーカイブ」は、エジプト個人旅行・観光の準備に役立つ一次情報（現地体験談・動画・ブログ等）を収集・整理し、旅行者が出発前に確認すべき実践アクションとあわせて地域・テーマ別に検索できる情報アーカイブです。ギザ・カイロ、ルクソール、アスワン、砂漠エリアなどの観光計画や通信手段（eSIM）・現地ツアー選びの比較検討にお役立てください。
+      </p>
+    </section>
 
     <section class="controls" aria-label="絞り込みと並び替え">
       <div class="control-group">
@@ -409,6 +490,69 @@
 
     <section id="cardsGrid" class="grid"></section>
   </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <details class="footer-details" id="about-operator">
+        <summary>運営者情報・お問い合わせ</summary>
+        <div class="footer-details-body">
+          <h3>サイト名</h3>
+          <p>エジプト旅 事前知識アーカイブ</p>
+
+          <h3>運営者</h3>
+          <p>エジプト旅アーカイブ運営事務局（※ご希望の運営者名・ハンドルネームに書き換えてください）</p>
+
+          <h3>サイトの目的</h3>
+          <p>
+            エジプト旅行を検討・計画している日本語話者に向けて、現地観光・移動・治安対策・通信環境・持ち物に関する実践的な事前知識を体系化して提供することを目的としています。
+          </p>
+
+          <h3>お問い合わせ窓口</h3>
+          <p>
+            掲載内容の修正依頼、権利者様からのご連絡、広告掲載に関するお問い合わせは下記メールアドレスまでご連絡ください。<br />
+            連絡先：<code>your-contact-email@example.com</code>（※受信可能なメールアドレスに書き換えてください）
+          </p>
+        </div>
+      </details>
+
+      <details class="footer-details" id="privacy-policy">
+        <summary>プライバシーポリシー（広告・Cookie・アクセスデータについて）</summary>
+        <div class="footer-details-body">
+          <h3>1. アフィリエイトプログラム・広告配信について</h3>
+          <p>
+            当サイトは、A8.net、バリューコマース、Travelpayouts、KKpartners 等のアフィリエイトプログラムに参加しています。サイト内の「PR」表記があるリンク経由で現地ツアーや通信サービス（eSIM）等のお申し込み・ご購入が行われた場合、運営者に紹介報酬が支払われることがあります。紹介する商品・サービスは当サイトが直接販売・提供するものではありません。
+          </p>
+
+          <h3>2. Cookie（クッキー）およびローカルストレージの利用</h3>
+          <p>
+            当サイトでは、利用者の利便性向上（お気に入り・いいね状態の保持）のためにブラウザの localStorage を使用しています。また、提携するアフィリエイトサービスプロバイダ（ASP）および広告主は、成果計測のために Cookie や識別子を使用する場合があります。利用者はブラウザの設定により Cookie の受け入れを拒否することが可能です。
+          </p>
+
+          <h3>3. 個人情報の取り扱い</h3>
+          <p>
+            お問い合わせ時に取得したメールアドレス等の個人情報は、ご質問への回答や必要なご連絡のみに利用し、法令に基づく場合を除き第三者へ開示・提供いたしません。
+          </p>
+        </div>
+      </details>
+
+      <details class="footer-details" id="disclaimer">
+        <summary>免責事項・著作権・リンクについて</summary>
+        <div class="footer-details-body">
+          <h3>1. 情報の正確性・免責事項</h3>
+          <p>
+            当サイトに掲載しているエジプト現地の観光情報、入場料、ビザ要件、交通手段、治安状況、および外部サービスの料金・仕様は、公開時点の一次情報をもとに整理していますが、現地事情により予告なく変更される場合があります。渡航や予約・契約にあたっては、必ず各国政府機関・航空会社・ツアー催行会社・通信事業者の公式情報をご確認ください。当サイトの情報を利用したことで生じたトラブルや損害について、運営者は一切の責任を負いかねます。
+          </p>
+
+          <h3>2. 著作権・引用および外部リンクについて</h3>
+          <p>
+            当サイトで紹介している動画・記事の著作権は各配信者・執筆者・運営元に帰属します。当サイトは出典元のリンクを明示したうえで、旅行準備の参考となる要約・分類情報を提供しています。掲載内容に問題がある場合は、お問い合わせ窓口よりご連絡いただければ速やかに確認・削除等の対応を行います。
+          </p>
+        </div>
+      </details>
+
+      <p class="footer-copy">© 2026 エジプト旅 事前知識アーカイブ. All Rights Reserved.</p>
+    </div>
+  </footer>
 
   <script>
     const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxs0B5sdsXgkvbiIVuWOUE4ArvXhPXQVsJPhTxq4lM8AzpMlkgiRAfFijeoCpmXqXy_Nw/exec';
@@ -482,7 +626,6 @@
     }
 
     function resolveAffiliateLink(item) {
-      // シート側に任意列 Affiliate_URL が入っていればそちらを優先
       const customUrl = String(pickField(item, ['Affiliate_URL', 'affiliate_url']) || '').trim();
       if (customUrl) {
         const customLabel = String(pickField(item, ['Affiliate_Label', 'affiliate_label']) || '').trim()
@@ -503,247 +646,3 @@
           const link = AFFILIATE_LINKS[rule.target];
           if (link && link.url) return link;
         }
-      }
-      return null;
-    }
-
-    function loadFavorites() {
-      try {
-        const raw = localStorage.getItem(FAVORITES_STORAGE_KEY);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return new Set(Array.isArray(parsed) ? parsed : []);
-      } catch (e) {
-        return new Set();
-      }
-    }
-
-    function saveFavorites() {
-      try {
-        localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(Array.from(likedIds)));
-      } catch (e) {
-        console.error('Failed to save favorites:', e);
-      }
-    }
-
-    function getItemKey(item, fallbackIdx) {
-      const explicitKey = String(pickField(item, ['item_key', 'Item_Key']) || '').trim();
-      if (explicitKey) return explicitKey;
-      const url = String(pickField(item, ['URL', 'url']) || '').trim();
-      if (url) return url;
-      const title = String(pickField(item, ['Catch_Title', 'catch_title']) || '').trim();
-      return title ? `${title}__${fallbackIdx}` : `item_${fallbackIdx}`;
-    }
-
-    function getSharedLikeCount(item) {
-      const raw = pickField(item, ['like_count', 'Like_Count', 'likeCount']);
-      const num = Number(raw);
-      return isNaN(num) ? 0 : Math.max(0, Math.floor(num));
-    }
-
-    function updateFavCounter() {
-      const el = document.getElementById('favCountText');
-      if (el) el.textContent = String(likedIds.size);
-    }
-
-    function pickField(item, keys) {
-      for (let i = 0; i < keys.length; i++) {
-        const k = keys[i];
-        if (item[k] !== undefined && item[k] !== null && String(item[k]).trim() !== '') {
-          return item[k];
-        }
-      }
-      return '';
-    }
-
-    function formatDateOnly(raw) {
-      if (raw === undefined || raw === null) return '';
-      const str = String(raw).trim();
-      if (!str) return '';
-
-      const isoMatch = str.match(/^(\d{4}-\d{2}-\d{2})/);
-      if (isoMatch) {
-        return isoMatch[1];
-      }
-
-      const d = new Date(str);
-      if (!isNaN(d.getTime())) {
-        const yyyy = d.getFullYear();
-        const mm = String(d.getMonth() + 1).padStart(2, '0');
-        const dd = String(d.getDate()).padStart(2, '0');
-        return `${yyyy}-${mm}-${dd}`;
-      }
-
-      return str;
-    }
-
-    function formatViewCount(raw) {
-      if (raw === undefined || raw === null || raw === '') return '';
-      const num = Number(String(raw).replace(/,/g, ''));
-      if (isNaN(num) || num <= 0) return '';
-      if (num >= 10000) {
-        return (num / 10000).toFixed(1).replace(/\.0$/, '') + '万回再生';
-      }
-      return num.toLocaleString('ja-JP') + '回再生';
-    }
-
-    function getNumericViewCount(item) {
-      const raw = pickField(item, ['view_count', 'View_Count', 'viewCount']);
-      const num = Number(String(raw || '').replace(/,/g, ''));
-      return isNaN(num) ? -1 : num;
-    }
-
-    function splitCsv(val) {
-      return String(val || '')
-        .split(/[,、\n]+/)
-        .map(s => s.trim())
-        .filter(Boolean);
-    }
-
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    async function sendLikeDeltaToGas(itemKey, delta) {
-      try {
-        await fetch(GAS_WEBAPP_URL, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ itemKey: itemKey, delta: delta })
-        });
-      } catch (err) {
-        console.error('Failed to sync like to GAS:', err);
-      }
-    }
-
-    function syncCheckboxVisuals() {
-      document.querySelectorAll('.checkbox-item').forEach(label => {
-        const input = label.querySelector('input[type="checkbox"]');
-        if (input) {
-          label.classList.toggle('is-checked', input.checked);
-        }
-      });
-      const favLabel = document.querySelector('.fav-only-label');
-      const favCb = document.getElementById('favOnlyCheckbox');
-      if (favLabel && favCb) {
-        favLabel.classList.toggle('is-checked', favCb.checked);
-      }
-    }
-
-    function bindCheckboxVisuals() {
-      document.querySelectorAll('.checkbox-group input[type="checkbox"]').forEach(cb => {
-        cb.removeEventListener('change', onCheckboxChange);
-        cb.addEventListener('change', onCheckboxChange);
-      });
-      syncCheckboxVisuals();
-    }
-
-    function onCheckboxChange() {
-      syncCheckboxVisuals();
-      render();
-    }
-
-    function populateCheckboxes(containerId, namePrefix, values) {
-      const container = document.getElementById(containerId);
-      const unique = Array.from(new Set(values)).filter(Boolean);
-      container.innerHTML = unique.map((v, idx) => {
-        const id = `${namePrefix}_${idx}`;
-        return `
-          <label class="checkbox-item" for="${id}">
-            <input type="checkbox" id="${id}" value="${escapeHtml(v)}" />
-            <span>${escapeHtml(v)}</span>
-          </label>
-        `;
-      }).join('');
-    }
-
-    function getCheckedValues(containerId) {
-      return Array.from(
-        document.querySelectorAll(`#${containerId} input[type="checkbox"]:checked`)
-      ).map(el => el.value);
-    }
-
-    function render() {
-      updateFavCounter();
-
-      const selectedRegions = getCheckedValues('regionFilterGroup');
-      const selectedThemes = getCheckedValues('themeFilterGroup');
-      const selectedMedia = getCheckedValues('mediaFilterGroup');
-      const selectedLangs = getCheckedValues('langFilterGroup');
-      const favOnly = document.getElementById('favOnlyCheckbox').checked;
-      const sort = document.getElementById('sortSelect').value;
-      const kw = document.getElementById('searchInput').value.trim().toLowerCase();
-
-      let filtered = allItems.filter((item, idx) => {
-        const key = getItemKey(item, idx);
-        if (favOnly && !likedIds.has(key)) {
-          return false;
-        }
-
-        const regionsVal = pickField(item, ['Regions', 'regions']);
-        const themesVal = pickField(item, ['Knowledge_Themes', 'knowledge_themes']);
-        const itemMedia = String(pickField(item, ['Media_Type', 'media_type']) || '').trim();
-        const itemLang = String(pickField(item, ['language_group', 'Language_Group']) || '').trim();
-
-        const regions = splitCsv(regionsVal);
-        const themes = splitCsv(themesVal);
-
-        if (selectedRegions.length > 0 && !regions.some(r => selectedRegions.includes(r))) {
-          return false;
-        }
-        if (selectedThemes.length > 0 && !themes.some(t => selectedThemes.includes(t))) {
-          return false;
-        }
-        if (selectedMedia.length > 0 && !selectedMedia.includes(itemMedia)) {
-          return false;
-        }
-        if (selectedLangs.length > 0 && !selectedLangs.includes(itemLang)) {
-          return false;
-        }
-
-        if (kw) {
-          const haystack = [
-            pickField(item, ['Catch_Title', 'catch_title']),
-            pickField(item, ['Summary_3lines', 'summary_3lines']),
-            pickField(item, ['Pre_Trip_Action', 'pre_trip_action']),
-            regionsVal,
-            themesVal,
-            pickField(item, ['Mentioned_Places', 'mentioned_places']),
-            pickField(item, ['Sub_Topics', 'sub_topics'])
-          ].join(' ').toLowerCase();
-          if (!haystack.includes(kw)) return false;
-        }
-        return true;
-      });
-
-      if (sort === 'views_desc') {
-        filtered = filtered.slice().sort((a, b) => getNumericViewCount(b) - getNumericViewCount(a));
-      } else if (sort === 'likes_desc') {
-        filtered = filtered.slice().sort((a, b) => getSharedLikeCount(b) - getSharedLikeCount(a));
-      }
-
-      document.getElementById('countText').textContent = `${filtered.length} 件表示（全 ${allItems.length} 件）`;
-      const grid = document.getElementById('cardsGrid');
-
-      if (filtered.length === 0) {
-        grid.innerHTML = '<div class="empty">条件に一致する記事・動画が見つかりませんでした。</div>';
-        return;
-      }
-
-      grid.innerHTML = filtered.map((item, idx) => {
-        const key = getItemKey(item, idx);
-        const isLiked = likedIds.has(key);
-        const likeCount = getSharedLikeCount(item);
-        const mediaVal = pickField(item, ['Media_Type', 'media_type']) || '情報';
-        const langVal = pickField(item, ['language_group', 'Language_Group']);
-        const viewRaw = pickField(item, ['view_count', 'View_Count', 'viewCount']);
-        const titleVal = pickField(item, ['Catch_Title', 'catch_title', 'URL', 'url']) || '無題';
-        const regionsVal = pickField(item, ['Regions', 'regions']);
-        const themesVal = pickField(item, ['Knowledge_Themes', 'knowledge_themes']);
-        const summaryVal = pickField(item, ['Summary_3lines', 'summary_3lines']);
-        const actionVal = pickField(item, ['Pre_Trip_Action', 'pre_trip_action']);
-        const pubDateVal = formatDateOnly(pickField(item, ['Published_Date', 'published_date']));
