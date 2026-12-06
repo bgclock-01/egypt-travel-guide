@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>エジプト旅 事前知識アーカイブ</title>
+  <title>みんなのリアルエジプト旅 ｜ 行く前に絶対確認すべき現地リスク・対策まとめ</title>
   <style>
     :root {
       --bg: #f7f4ee;
@@ -64,19 +64,105 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 16px 18px;
+      padding: 18px 20px;
       margin-top: 12px;
       font-size: 0.88rem;
       color: var(--text);
     }
     .site-guide h2 {
-      margin: 0 0 6px;
-      font-size: 1rem;
+      margin: 0 0 8px;
+      font-size: 1.05rem;
       color: var(--accent);
     }
     .site-guide p {
-      margin: 0;
+      margin: 0 0 10px;
       color: var(--muted);
+    }
+    .site-guide-points {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--text);
+      font-size: 0.85rem;
+    }
+    .site-guide-points li {
+      margin-bottom: 4px;
+    }
+    .theme-guides {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin: 14px 0 16px;
+    }
+    .theme-guides-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .theme-guides-header h2 {
+      margin: 0;
+      font-size: 1rem;
+      color: var(--accent);
+    }
+    .theme-guides-header span {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .theme-guide-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 10px;
+    }
+    .theme-detail {
+      background: #faf8f5;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+    }
+    .theme-detail summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--text);
+      list-style: none;
+    }
+    .theme-detail summary::-webkit-details-marker {
+      display: none;
+    }
+    .theme-detail summary::before {
+      content: "▶ ";
+      font-size: 0.72rem;
+      color: var(--accent);
+    }
+    .theme-detail[open] summary::before {
+      content: "▼ ";
+    }
+    .theme-detail-body {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .theme-detail-body p {
+      margin: 0 0 8px;
+    }
+    .theme-jump-btn {
+      background: var(--accent-soft);
+      border: 1px solid #f59e0b;
+      color: #78350f;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .theme-jump-btn:hover {
+      background: var(--accent);
+      color: #fff;
     }
     .controls {
       background: var(--surface);
@@ -420,7 +506,7 @@
 <body>
   <header>
     <div class="container">
-      <h1>エジプト旅 事前知識アーカイブ</h1>
+      <h1>みんなのリアルエジプト旅 ｜ 行く前に絶対確認すべき現地リスク・対策まとめ</h1>
       <p>YouTube・note・4travel・ブログ・TikTokから抽出した旅行前の実践知識</p>
     </div>
   </header>
@@ -433,8 +519,61 @@
     <section class="site-guide" aria-label="当アーカイブについて">
       <h2>このサイトの使い方・編集方針</h2>
       <p>
-        当サイト「エジプト旅 事前知識アーカイブ」は、エジプト個人旅行・観光の準備に役立つ一次情報（現地体験談・動画・ブログ等）を収集・整理し、旅行者が出発前に確認すべき実践アクションとあわせて地域・テーマ別に検索できる情報アーカイブです。ギザ・カイロ、ルクソール、アスワン、砂漠エリアなどの観光計画や通信手段（eSIM）・現地ツアー選びの比較検討にお役立てください。
+        当サイト「みんなのリアルエジプト旅 ｜ 行く前に絶対確認すべき現地リスク・対策まとめ」は、エジプト旅行を計画する方が「現地でどこに注意し、出発前に何を備えるべきか」を短時間で把握できるよう、旅行者の体験談（YouTube・note・4travel・ブログ・TikTok等）をもとに要点を整理した事前準備アーカイブです。
       </p>
+      <ul class="site-guide-points">
+        <li><strong>一次情報の要点化：</strong>誇張や断片的な噂に惑わされず、複数の体験談で繰り返し語られる注意点や「出発前のアクション」を抽出しています。</li>
+        <li><strong>地域・テーマ別の横断検索：</strong>ギザ・カイロ、ルクソール・アスワン、砂漠などの地域や、詐欺・安全・移動・通信・準備などのテーマで絞り込めます。</li>
+        <li><strong>外部サービス（PR）の扱い：</strong>個人手配の難易度が高い遺跡巡り・砂漠ツアーや、空港到着後すぐ使える通信手段（eSIM）については、比較検討の参考として関連リンク（PR）を併記しています。</li>
+      </ul>
+    </section>
+
+    <section class="theme-guides" aria-label="テーマ別・エリア別の事前確認ガイド">
+      <div class="theme-guides-header">
+        <h2>出発前に押さえたいテーマ・エリア別リスクと対策</h2>
+        <span>クリックで要点を開閉・該当カードへ絞り込み</span>
+      </div>
+      <div class="theme-guide-grid">
+        <details class="theme-detail">
+          <summary>ギザ・カイロ：客引き・料金交渉・移動リスク</summary>
+          <div class="theme-detail-body">
+            <p>
+              ピラミッド周辺や観光地では、善意を装った案内やラクダ・馬車、タクシーの料金トラブルが起きやすい傾向があります。事前に相場や移動手段を把握し、不安な区間は事前予約ツアーや配車アプリ・送迎を活用するのが現実的です。
+            </p>
+            <button type="button" class="theme-jump-btn" data-filter-region="カイロ" data-filter-theme="詐欺">カイロ・詐欺関連を表示</button>
+          </div>
+        </details>
+
+        <details class="theme-detail">
+          <summary>ルクソール・アスワン：長距離移動と遺跡巡りの段取り</summary>
+          <div class="theme-detail-body">
+            <p>
+              上エジプトエリアは王家の谷やカルナック神殿、アブ・シンベル神殿など見どころが広域に分散しています。移動時間・暑さ対策・開館時間を踏まえ、個人手配と現地ツアーのどちらが旅程に合うか比較しておくことが重要です。
+            </p>
+            <button type="button" class="theme-jump-btn" data-filter-region="ルクソール" data-filter-theme="観光">ルクソール・観光関連を表示</button>
+          </div>
+        </details>
+
+        <details class="theme-detail">
+          <summary>白砂漠・黒砂漠：防寒・通信・催行条件の確認</summary>
+          <div class="theme-detail-body">
+            <p>
+              砂漠エリアは昼夜の寒暖差が大きく、電波状況も限られます。宿泊形態（キャンプ泊・ロッジ等）や防寒着、必携の持ち物、催行会社の安全管理や集合条件を事前に確認しておくと安心です。
+            </p>
+            <button type="button" class="theme-jump-btn" data-filter-region="砂漠" data-filter-theme="準備">砂漠・準備関連を表示</button>
+          </div>
+        </details>
+
+        <details class="theme-detail">
+          <summary>通信・eSIM・ビザ・持ち物：渡航直前の必須チェック</summary>
+          <div class="theme-detail-body">
+            <p>
+              到着直後の地図検索・配車手配・連絡手段として通信環境の確保は欠かせません。あわせて入国ビザの手続き方法、現金（少額紙幣）や衛生・寒暖差対策グッズなど、出発前に済ませるべき項目をまとめて確認できます。
+            </p>
+            <button type="button" class="theme-jump-btn" data-filter-theme="通信">通信・eSIM関連を表示</button>
+          </div>
+        </details>
+      </div>
     </section>
 
     <section class="controls" aria-label="絞り込みと並び替え">
@@ -497,10 +636,10 @@
         <summary>運営者情報・お問い合わせ</summary>
         <div class="footer-details-body">
           <h3>サイト名</h3>
-          <p>エジプト旅 事前知識アーカイブ</p>
+          <p>みんなのリアルエジプト旅 ｜ 行く前に絶対確認すべき現地リスク・対策まとめ</p>
 
           <h3>運営者</h3>
-          <p>キュレーション運営事務局</p>
+          <p>REPLACE_OPERATOR_NAME</p>
 
           <h3>サイトの目的</h3>
           <p>
@@ -510,7 +649,7 @@
           <h3>お問い合わせ窓口</h3>
           <p>
             掲載内容の修正依頼、権利者様からのご連絡、広告掲載に関するお問い合わせは下記メールアドレスまでご連絡ください。<br />
-            連絡先：<code>bgclock@gmail.com</code>
+            連絡先：<code>REPLACE_CONTACT_EMAIL</code>
           </p>
         </div>
       </details>
@@ -550,7 +689,7 @@
         </div>
       </details>
 
-      <p class="footer-copy">© 2026 エジプト旅 事前知識アーカイブ. All Rights Reserved.</p>
+      <p class="footer-copy">© 2026 みんなのリアルエジプト旅 ｜ 行く前に絶対確認すべき現地リスク・対策まとめ. All Rights Reserved.</p>
     </div>
   </footer>
 
@@ -558,32 +697,32 @@
     const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxs0B5sdsXgkvbiIVuWOUE4ArvXhPXQVsJPhTxq4lM8AzpMlkgiRAfFijeoCpmXqXy_Nw/exec';
     const FAVORITES_STORAGE_KEY = 'egypt_travel_guide_likes_v1';
 
-    // アフィリエイト商材リンク設定（ご自身のASP提携URLに差し替えてください）
+    // アフィリエイト商材リンク設定（各ASP提携URLに差し替えてください）
     const AFFILIATE_LINKS = {
       tour_cairo: {
         badge: 'PR',
         label: 'ギザ・カイロ発着の現地ツアーを探す →',
-        url: 'https://example.com/affiliate-cairo-giza-tour'
+        url: 'https://REPLACE_AFFILIATE_URL_TOUR_CAIRO'
       },
       tour_luxor: {
         badge: 'PR',
         label: 'ルクソール・アスワン・クルーズツアーを見る →',
-        url: 'https://example.com/affiliate-luxor-aswan-tour'
+        url: 'https://REPLACE_AFFILIATE_URL_TOUR_LUXOR'
       },
       tour_desert: {
         badge: 'PR',
         label: '白砂漠・黒砂漠ツアーの詳細を見る →',
-        url: 'https://example.com/affiliate-desert-tour'
+        url: 'https://REPLACE_AFFILIATE_URL_TOUR_DESERT'
       },
       tour_general: {
         badge: 'PR',
         label: 'エジプトの現地ツアー・チケット一覧を見る →',
-        url: 'https://example.com/affiliate-egypt-tours'
+        url: 'https://REPLACE_AFFILIATE_URL_TOUR_GENERAL'
       },
       esim_egypt: {
         badge: 'PR',
         label: '到着後すぐ使えるエジプト対応eSIMを確認する →',
-        url: 'https://example.com/affiliate-egypt-esim'
+        url: 'https://REPLACE_AFFILIATE_URL_ESIM_EGYPT'
       }
     };
 
@@ -644,7 +783,9 @@
         const rule = AFFILIATE_RULES[i];
         if (rule.match(regions, themes)) {
           const link = AFFILIATE_LINKS[rule.target];
-          if (link && link.url) return link;
+          if (link && link.url && !link.url.includes('REPLACE_AFFILIATE_URL_')) {
+            return link;
+          }
         }
       }
       return null;
@@ -808,6 +949,27 @@
       return Array.from(
         document.querySelectorAll(`#${containerId} input[type="checkbox"]:checked`)
       ).map(el => el.value);
+    }
+
+    function applyGuideFilter(regionHint, themeHint) {
+      document.querySelectorAll('.checkbox-group input[type="checkbox"]').forEach(cb => {
+        cb.checked = false;
+      });
+
+      if (regionHint) {
+        document.querySelectorAll('#regionFilterGroup input[type="checkbox"]').forEach(cb => {
+          if (cb.value.includes(regionHint)) cb.checked = true;
+        });
+      }
+      if (themeHint) {
+        document.querySelectorAll('#themeFilterGroup input[type="checkbox"]').forEach(cb => {
+          if (cb.value.includes(themeHint)) cb.checked = true;
+        });
+      }
+
+      syncCheckboxVisuals();
+      render();
+      document.querySelector('.controls')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     function render() {
@@ -994,6 +1156,14 @@
     async function init() {
       updateFavCounter();
       bindCheckboxVisuals();
+
+      document.querySelectorAll('.theme-jump-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const r = btn.getAttribute('data-filter-region') || '';
+          const t = btn.getAttribute('data-filter-theme') || '';
+          applyGuideFilter(r, t);
+        });
+      });
 
       if (!GAS_WEBAPP_URL || GAS_WEBAPP_URL.includes('YOUR_GAS_WEBAPP_URL_HERE')) {
         document.getElementById('countText').textContent = 'URL未設定';
