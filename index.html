@@ -20,6 +20,9 @@
       --yt-text: #b91c1c;
       --heart-active: #e11d48;
       --heart-soft: #ffe4e6;
+      --pr-bg: #f8fafc;
+      --pr-border: #cbd5e1;
+      --pr-text: #475569;
     }
     * { box-sizing: border-box; }
     body {
@@ -48,12 +51,21 @@
       color: #fde68a;
       font-size: 0.92rem;
     }
+    .pr-notice {
+      margin-top: 14px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #78350f;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.78rem;
+    }
     .controls {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 16px;
-      margin: 20px 0;
+      margin: 16px 0 20px;
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
       gap: 14px;
@@ -274,6 +286,34 @@
       display: block;
       margin-bottom: 2px;
     }
+    .affiliate-box {
+      background: var(--pr-bg);
+      border: 1px solid var(--pr-border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+    }
+    .affiliate-tag {
+      flex-shrink: 0;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--pr-text);
+      background: #e2e8f0;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .affiliate-link {
+      color: var(--accent);
+      font-weight: 700;
+      text-decoration: none;
+      line-height: 1.35;
+    }
+    .affiliate-link:hover {
+      text-decoration: underline;
+    }
     .card-footer {
       margin-top: auto;
       padding-top: 8px;
@@ -312,6 +352,10 @@
   </header>
 
   <main class="container">
+    <div class="pr-notice" role="note">
+      ※本ページにはアフィリエイト広告（PR）が含まれます。地域やテーマに関連する現地ツアー・通信手段（eSIM）の案内リンクを自動表示しています。
+    </div>
+
     <section class="controls" aria-label="絞り込みと並び替え">
       <div class="control-group">
         <label class="group-label">地域（複数選択可）</label>
@@ -370,8 +414,98 @@
     const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxs0B5sdsXgkvbiIVuWOUE4ArvXhPXQVsJPhTxq4lM8AzpMlkgiRAfFijeoCpmXqXy_Nw/exec';
     const FAVORITES_STORAGE_KEY = 'egypt_travel_guide_likes_v1';
 
+    // アフィリエイト商材リンク設定（ご自身のASP提携URLに差し替えてください）
+    const AFFILIATE_LINKS = {
+      tour_cairo: {
+        badge: 'PR',
+        label: 'ギザ・カイロ発着の現地ツアーを探す →',
+        url: 'https://example.com/affiliate-cairo-giza-tour'
+      },
+      tour_luxor: {
+        badge: 'PR',
+        label: 'ルクソール・アスワン・クルーズツアーを見る →',
+        url: 'https://example.com/affiliate-luxor-aswan-tour'
+      },
+      tour_desert: {
+        badge: 'PR',
+        label: '白砂漠・黒砂漠ツアーの詳細を見る →',
+        url: 'https://example.com/affiliate-desert-tour'
+      },
+      tour_general: {
+        badge: 'PR',
+        label: 'エジプトの現地ツアー・チケット一覧を見る →',
+        url: 'https://example.com/affiliate-egypt-tours'
+      },
+      esim_egypt: {
+        badge: 'PR',
+        label: '到着後すぐ使えるエジプト対応eSIMを確認する →',
+        url: 'https://example.com/affiliate-egypt-esim'
+      }
+    };
+
+    // 上から順に評価し、最初に一致したルール1件のみを採用
+    const AFFILIATE_RULES = [
+      {
+        match: (regions, themes) =>
+          hasAny(regions, ['ギザ', 'カイロ']) && hasAny(themes, ['観光', '移動', '詐欺', '安全', 'トラブル']),
+        target: 'tour_cairo'
+      },
+      {
+        match: (regions, themes) =>
+          hasAny(regions, ['ルクソール', 'アスワン']),
+        target: 'tour_luxor'
+      },
+      {
+        match: (regions, themes) =>
+          hasAny(regions, ['砂漠', '白砂漠', '黒砂漠']),
+        target: 'tour_desert'
+      },
+      {
+        match: (regions, themes) =>
+          hasAny(themes, ['通信', 'ネット', 'スマホ', '空港', '持ち物', '準備', 'ビザ']),
+        target: 'esim_egypt'
+      },
+      {
+        match: (regions, themes) =>
+          hasAny(themes, ['観光', '予約', 'チケット', '移動']),
+        target: 'tour_general'
+      }
+    ];
+
     let allItems = [];
     let likedIds = loadFavorites();
+
+    function hasAny(targetList, keywords) {
+      return targetList.some(val =>
+        keywords.some(kw => val.includes(kw))
+      );
+    }
+
+    function resolveAffiliateLink(item) {
+      // シート側に任意列 Affiliate_URL が入っていればそちらを優先
+      const customUrl = String(pickField(item, ['Affiliate_URL', 'affiliate_url']) || '').trim();
+      if (customUrl) {
+        const customLabel = String(pickField(item, ['Affiliate_Label', 'affiliate_label']) || '').trim()
+          || '関連する旅行サービスを見る →';
+        return {
+          badge: 'PR',
+          label: customLabel,
+          url: customUrl
+        };
+      }
+
+      const regions = splitCsv(pickField(item, ['Regions', 'regions']));
+      const themes = splitCsv(pickField(item, ['Knowledge_Themes', 'knowledge_themes']));
+
+      for (let i = 0; i < AFFILIATE_RULES.length; i++) {
+        const rule = AFFILIATE_RULES[i];
+        if (rule.match(regions, themes)) {
+          const link = AFFILIATE_LINKS[rule.target];
+          if (link && link.url) return link;
+        }
+      }
+      return null;
+    }
 
     function loadFavorites() {
       try {
@@ -613,147 +747,3 @@
         const summaryVal = pickField(item, ['Summary_3lines', 'summary_3lines']);
         const actionVal = pickField(item, ['Pre_Trip_Action', 'pre_trip_action']);
         const pubDateVal = formatDateOnly(pickField(item, ['Published_Date', 'published_date']));
-        const urlVal = pickField(item, ['URL', 'url']) || '#';
-
-        const mediaLabel = escapeHtml(mediaVal);
-        const langLabel = escapeHtml(langVal);
-        const viewFormatted = formatViewCount(viewRaw);
-        const viewBadge = viewFormatted
-          ? `<span class="badge-views">▶ ${escapeHtml(viewFormatted)}</span>`
-          : '';
-        const title = escapeHtml(titleVal);
-        const regionsText = escapeHtml(regionsVal);
-        const themesText = escapeHtml(themesVal);
-        const summary = escapeHtml(summaryVal);
-        const action = escapeHtml(actionVal);
-        const pubDate = escapeHtml(pubDateVal);
-        const url = escapeHtml(urlVal);
-
-        return `
-          <article class="card">
-            <div class="card-top">
-              <div class="meta-row">
-                <span class="badge">${mediaLabel}</span>
-                ${langLabel ? `<span class="badge-lang">${langLabel}</span>` : ''}
-                ${viewBadge}
-              </div>
-              <button
-                type="button"
-                class="like-btn ${isLiked ? 'is-liked' : ''}"
-                data-like-key="${escapeHtml(key)}"
-                aria-pressed="${isLiked ? 'true' : 'false'}"
-                aria-label="${isLiked ? 'いいねを解除' : 'いいねする'}（現在 ${likeCount} 件）"
-                title="${isLiked ? 'いいねを解除' : 'いいねする'}"
-              >
-                <span class="like-icon">${isLiked ? '♥' : '♡'}</span>
-                <span class="like-count">${likeCount}</span>
-              </button>
-            </div>
-            <h2 class="card-title">${title}</h2>
-            <div class="tags">
-              ${regionsText ? `<div><strong>地域:</strong> ${regionsText}</div>` : ''}
-              ${themesText ? `<div><strong>テーマ:</strong> ${themesText}</div>` : ''}
-            </div>
-            ${summary ? `<p class="summary">${summary}</p>` : ''}
-            ${action ? `<div class="action-box"><span class="action-label">出発前のアクション</span>${action}</div>` : ''}
-            <div class="card-footer">
-              <span>${pubDate}</span>
-              <a href="${url}" target="_blank" rel="noopener noreferrer">元コンテンツを開く →</a>
-            </div>
-          </article>
-        `;
-      }).join('');
-
-      grid.querySelectorAll('.like-btn').forEach(btn => {
-        btn.addEventListener('click', async () => {
-          const k = btn.getAttribute('data-like-key');
-          if (!k) return;
-
-          const targetItem = allItems.find((it, i) => getItemKey(it, i) === k);
-          const currentCount = targetItem ? getSharedLikeCount(targetItem) : 0;
-
-          let delta = 1;
-          if (likedIds.has(k)) {
-            likedIds.delete(k);
-            delta = -1;
-          } else {
-            likedIds.add(k);
-            delta = 1;
-          }
-
-          if (targetItem) {
-            targetItem.like_count = Math.max(0, currentCount + delta);
-          }
-
-          saveFavorites();
-          render();
-          await sendLikeDeltaToGas(k, delta);
-        });
-      });
-    }
-
-    function resetFilters() {
-      document.querySelectorAll('.checkbox-group input[type="checkbox"]').forEach(cb => {
-        cb.checked = false;
-      });
-      document.getElementById('favOnlyCheckbox').checked = false;
-      document.getElementById('sortSelect').value = 'default';
-      document.getElementById('searchInput').value = '';
-      syncCheckboxVisuals();
-      render();
-    }
-
-    async function init() {
-      updateFavCounter();
-      bindCheckboxVisuals();
-
-      if (!GAS_WEBAPP_URL || GAS_WEBAPP_URL.includes('YOUR_GAS_WEBAPP_URL_HERE')) {
-        document.getElementById('countText').textContent = 'URL未設定';
-        document.getElementById('cardsGrid').innerHTML =
-          '<div class="empty">index.html 内の GAS_WEBAPP_URL に、GASのウェブアプリURL（.../exec）を設定してください。</div>';
-        return;
-      }
-
-      try {
-        const res = await fetch(GAS_WEBAPP_URL);
-        if (!res.ok) {
-          throw new Error('HTTP ' + res.status);
-        }
-        const data = await res.json();
-        allItems = Array.isArray(data.items) ? data.items : [];
-
-        const allRegions = allItems.flatMap(i => splitCsv(pickField(i, ['Regions', 'regions'])));
-        const allThemes = allItems.flatMap(i => splitCsv(pickField(i, ['Knowledge_Themes', 'knowledge_themes'])));
-        const allMedia = allItems.map(i => String(pickField(i, ['Media_Type', 'media_type']) || '').trim());
-        const allLangs = allItems.map(i => String(pickField(i, ['language_group', 'Language_Group']) || '').trim());
-
-        populateCheckboxes('regionFilterGroup', 'reg', allRegions);
-        populateCheckboxes('themeFilterGroup', 'thm', allThemes);
-        populateCheckboxes('mediaFilterGroup', 'med', allMedia);
-        if (allLangs.some(Boolean)) {
-          populateCheckboxes('langFilterGroup', 'lng', allLangs);
-        }
-        bindCheckboxVisuals();
-        render();
-      } catch (err) {
-        console.error(err);
-        document.getElementById('countText').textContent = 'データ読み込みエラー';
-        document.getElementById('cardsGrid').innerHTML =
-          '<div class="empty">データの読み込みに失敗しました。GASのウェブアプリURL、デプロイの公開設定（「全員」）、およびシート名を確認してください。</div>';
-      }
-    }
-
-    document.getElementById('favOnlyCheckbox').addEventListener('change', () => {
-      syncCheckboxVisuals();
-      render();
-    });
-    ['sortSelect', 'searchInput'].forEach(id => {
-      document.getElementById(id).addEventListener('input', render);
-      document.getElementById(id).addEventListener('change', render);
-    });
-    document.getElementById('resetBtn').addEventListener('click', resetFilters);
-
-    init();
-  </script>
-</body>
-</html>
