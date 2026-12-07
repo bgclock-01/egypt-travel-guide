@@ -736,8 +736,23 @@
       }
     };
 
-    // 上から順に評価し、最初に一致したルール1件のみを採用
+    // 上から順に評価し、最初に一致したルール1件のみを採用（Klookを優先的に広く表示）
     const AFFILIATE_RULES = [
+      {
+        match: (regions, themes) =>
+          hasAny(themes, ['通信', 'ネット', 'スマホ', '空港', '持ち物', '準備', 'ビザ']),
+        target: 'esim_egypt'
+      },
+      {
+        match: (regions, themes) =>
+          hasAny(regions, ['砂漠', '白砂漠', '黒砂漠']),
+        target: 'tour_desert'
+      },
+      {
+        match: (regions, themes) =>
+          hasAny(themes, ['観光', '移動', '予約', 'チケット', '詐欺', '安全', 'トラブル']),
+        target: 'tour_general'
+      },
       {
         match: (regions, themes) =>
           hasAny(regions, ['ギザ', 'カイロ']) && hasAny(themes, ['観光', '移動', '詐欺', '安全', 'トラブル']),
@@ -750,17 +765,7 @@
       },
       {
         match: (regions, themes) =>
-          hasAny(regions, ['砂漠', '白砂漠', '黒砂漠']),
-        target: 'tour_desert'
-      },
-      {
-        match: (regions, themes) =>
-          hasAny(themes, ['通信', 'ネット', 'スマホ', '空港', '持ち物', '準備', 'ビザ']),
-        target: 'esim_egypt'
-      },
-      {
-        match: (regions, themes) =>
-          hasAny(themes, ['観光', '予約', 'チケット', '移動']),
+          hasAny(regions, ['ギザ', 'カイロ', 'ルクソール', 'アスワン', 'エジプト']) || themes.length > 0,
         target: 'tour_general'
       }
     ];
