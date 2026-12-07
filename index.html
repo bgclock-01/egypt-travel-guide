@@ -721,8 +721,9 @@
       },
       esim_egypt: {
         badge: 'PR',
-        label: '到着後すぐ使えるエジプト対応eSIMを確認する →',
-        url: 'https://px.a8.net/svt/ejp?a8mat=4BIL0E+67V08I+5UDW+5YZ75'
+        label: '国内利用者数No.1【トリファ（trifa）】',
+        url: 'https://px.a8.net/svt/ejp?a8mat=4BIL0E+67V08I+5UDW+5YJRM',
+        pixelUrl: 'https://www12.a8.net/0.gif?a8mat=4BIL0E+67V08I+5UDW+5YJRM'
       }
     };
 
@@ -1074,6 +1075,7 @@
             <div class="affiliate-box">
               <span class="affiliate-tag">${escapeHtml(affiliate.badge)}</span>
               <a class="affiliate-link" href="${escapeHtml(affiliate.url)}" target="_blank" rel="noopener noreferrer sponsored">${escapeHtml(affiliate.label)}</a>
+              ${affiliate.pixelUrl ? `<img src="${escapeHtml(affiliate.pixelUrl)}" width="1" height="1" alt="" style="border:0;" />` : ''}
             </div>
           `
           : '';
