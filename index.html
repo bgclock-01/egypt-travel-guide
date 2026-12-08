@@ -400,6 +400,9 @@
       display: block;
       margin-bottom: 2px;
     }
+    .action-text {
+      white-space: pre-line;
+    }
     .affiliate-box {
       background: var(--pr-bg);
       border: 1px solid var(--pr-border);
@@ -707,7 +710,7 @@
     const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxs0B5sdsXgkvbiIVuWOUE4ArvXhPXQVsJPhTxq4lM8AzpMlkgiRAfFijeoCpmXqXy_Nw/exec';
     const FAVORITES_STORAGE_KEY = 'egypt_travel_guide_likes_v1';
 
-    // アフィリエイト商材リンク設定（各ASP提携URLに差し替えてください）
+    // アフィリエイト商材リンク設定
     const AFFILIATE_LINKS = {
       tour_cairo: {
         badge: 'PR',
@@ -737,7 +740,7 @@
       }
     };
 
-    // 上から順に評価し、最初に一致したルール1件のみを採用（Klookを優先的に広く表示）
+    // 上から順に評価し、最初に一致したルール1件のみを採用
     const AFFILIATE_RULES = [
       {
         match: (regions, themes) =>
@@ -778,6 +781,124 @@
       return targetList.some(val =>
         keywords.some(kw => val.includes(kw))
       );
+    }
+
+    function normalizeNewlines(value) {
+      if (value == null) return '';
+      if (Array.isArray(value)) {
+        return value.map(v => normalizeNewlines(v)).filter(Boolean).join('\n');
+      }
+      if (typeof value === 'object') {
+        return JSON.stringify(value);
+      }
+      return String(value)
+        .replace(/\\r\\n/g, '\n')
+        .replace(/\\n/g, '\n')
+        .replace(/¥n/g, '\n')
+        .replace(/\r\n/g, '\n');
+    }
+
+    function decodeJsonStringEscapes(str) {
+      return String(str || '')
+        .replace(/\\"/g, '"')
+        .replace(/\\r\\n/g, '\n')
+        .replace(/\\n/g, '\n')
+        .replace(/¥n/g, '\n')
+        .replace(/\\\\/g, '\\');
+    }
+
+    function extractSafeField(rawValue, fieldNames = [], fallbackText = '') {
+      const normalized = normalizeNewlines(rawValue).trim();
+      if (!normalized) return normalizeNewlines(fallbackText).trim();
+
+      const looksLikeJson =
+        (normalized.startsWith('{') && normalized.endsWith('}')) ||
+        (normalized.startsWith('[') && normalized.endsWith(']')) ||
+        normalized.includes('"summary_3lines"') ||
+        normalized.includes('"catch_title"') ||
+        normalized.includes('"pre_trip_action"');
+
+      if (looksLikeJson) {
+        try {
+          const parsed = JSON.parse(normalized);
+          if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+            for (const key of fieldNames) {
+              if (parsed[key] != null && String(parsed[key]).trim() !== '') {
+                return normalizeNewlines(parsed[key]).trim();
+              }
+            }
+          }
+        } catch (_err) {
+          for (const key of fieldNames) {
+            const match = normalized.match(
+              new RegExp('"' + key + '"\\s*:\\s*"((?:\\\\.|[^"\\\\])*)"', 'i')
+            );
+            if (match && match[1] !== undefined) {
+              return decodeJsonStringEscapes(match[1]).trim();
+            }
+          }
+          return normalizeNewlines(fallbackText).trim();
+        }
+      }
+
+      return normalized;
+    }
+
+    function parseEmbeddedJson(item) {
+      const candidates = [
+        item.json,
+        item.JSON,
+        item.data_json,
+        item.payload,
+        item.Summary_3lines,
+        item.summary_3lines,
+        item.Catch_Title,
+        item.catch_title
+      ];
+      for (const c of candidates) {
+        if (c && typeof c === 'object' && !Array.isArray(c)) return c;
+        if (typeof c === 'string') {
+          const trimmed = c.trim();
+          if (trimmed.startsWith('{') && trimmed.endsWith('}')) {
+            try {
+              const obj = JSON.parse(trimmed);
+              if (obj && typeof obj === 'object') return obj;
+            } catch (_e) {}
+          }
+        }
+      }
+      return null;
+    }
+
+    function pickField(item, keys) {
+      for (let i = 0; i < keys.length; i++) {
+        const k = keys[i];
+        if (item[k] !== undefined && item[k] !== null && String(item[k]).trim() !== '') {
+          return item[k];
+        }
+      }
+      return '';
+    }
+
+    function getCleanTitle(item) {
+      const parsedJson = parseEmbeddedJson(item);
+      const raw = pickField(item, ['Catch_Title', 'catch_title', 'Title', 'title']);
+      const fallback = (parsedJson && (parsedJson.catch_title || parsedJson.title)) || pickField(item, ['URL', 'url']) || '無題';
+      return extractSafeField(raw, ['catch_title', 'title'], fallback);
+    }
+
+    function getCleanSummary(item) {
+      const parsedJson = parseEmbeddedJson(item);
+      const raw = pickField(item, ['Summary_3lines', 'summary_3lines', 'Summary', 'summary']);
+      const fallback = (parsedJson && (parsedJson.summary_3lines || parsedJson.summary)) || '';
+      return extractSafeField(raw, ['summary_3lines', 'summary'], fallback);
+    }
+
+    function getCleanAction(item) {
+      const parsedJson = parseEmbeddedJson(item);
+      const raw = pickField(item, ['Pre_Trip_Action', 'pre_trip_action']);
+      const fallback = (parsedJson && parsedJson.pre_trip_action) || '';
+      return extractSafeField(raw, ['pre_trip_action'], fallback);
     }
 
     function resolveAffiliateLink(item) {
@@ -830,7 +951,7 @@
       if (explicitKey) return explicitKey;
       const url = String(pickField(item, ['URL', 'url']) || '').trim();
       if (url) return url;
-      const title = String(pickField(item, ['Catch_Title', 'catch_title']) || '').trim();
+      const title = getCleanTitle(item).trim();
       return title ? `${title}__${fallbackIdx}` : `item_${fallbackIdx}`;
     }
 
@@ -843,16 +964,6 @@
     function updateFavCounter() {
       const el = document.getElementById('favCountText');
       if (el) el.textContent = String(likedIds.size);
-    }
-
-    function pickField(item, keys) {
-      for (let i = 0; i < keys.length; i++) {
-        const k = keys[i];
-        if (item[k] !== undefined && item[k] !== null && String(item[k]).trim() !== '') {
-          return item[k];
-        }
-      }
-      return '';
     }
 
     function formatDateOnly(raw) {
@@ -1028,9 +1139,9 @@
 
         if (kw) {
           const haystack = [
-            pickField(item, ['Catch_Title', 'catch_title']),
-            pickField(item, ['Summary_3lines', 'summary_3lines']),
-            pickField(item, ['Pre_Trip_Action', 'pre_trip_action']),
+            getCleanTitle(item),
+            getCleanSummary(item),
+            getCleanAction(item),
             regionsVal,
             themesVal,
             pickField(item, ['Mentioned_Places', 'mentioned_places']),
@@ -1058,108 +1169,110 @@
       grid.innerHTML = filtered.map((item, idx) => {
         const key = getItemKey(item, idx);
         const isLiked = likedIds.has(key);
-        const likeCount = getSharedLikeCount(item);
-        const mediaVal = pickField(item, ['Media_Type', 'media_type']) || '情報';
-        const langVal = pickField(item, ['language_group', 'Language_Group']);
-        const viewRaw = pickField(item, ['view_count', 'View_Count', 'viewCount']);
-        const titleVal = pickField(item, ['Catch_Title', 'catch_title', 'URL', 'url']) || '無題';
-        const regionsVal = pickField(item, ['Regions', 'regions']);
-        const themesVal = pickField(item, ['Knowledge_Themes', 'knowledge_themes']);
-        const summaryVal = pickField(item, ['Summary_3lines', 'summary_3lines']);
-        const actionVal = pickField(item, ['Pre_Trip_Action', 'pre_trip_action']);
-        const pubDateVal = formatDateOnly(pickField(item, ['Published_Date', 'published_date']));
-        const urlVal = pickField(item, ['URL', 'url']) || '#';
-        const affiliate = resolveAffiliateLink(item);
+        const baseLikes = getSharedLikeCount(item);
+        const displayLikes = Math.max(0, baseLikes + (isLiked ? 1 : 0));
 
-        const mediaLabel = escapeHtml(mediaVal);
-        const langLabel = escapeHtml(langVal);
-        const viewFormatted = formatViewCount(viewRaw);
-        const viewBadge = viewFormatted
-          ? `<span class="badge-views">▶ ${escapeHtml(viewFormatted)}</span>`
-          : '';
-        const title = escapeHtml(titleVal);
-        const regionsText = escapeHtml(regionsVal);
-        const themesText = escapeHtml(themesVal);
-        const summary = escapeHtml(summaryVal);
-        const action = escapeHtml(actionVal);
-        const pubDate = escapeHtml(pubDateVal);
-        const url = escapeHtml(urlVal);
+        const title = getCleanTitle(item);
+        const summary = getCleanSummary(item);
+        const action = getCleanAction(item);
+        const mediaType = String(pickField(item, ['Media_Type', 'media_type']) || '記事').trim();
+        const lang = String(pickField(item, ['language_group', 'Language_Group']) || '').trim();
+        const viewsText = formatViewCount(pickField(item, ['view_count', 'View_Count', 'viewCount']));
+        const pubDate = formatDateOnly(pickField(item, ['Published_Date', 'published_date']));
+        const regionsText = splitCsv(pickField(item, ['Regions', 'regions'])).join(', ');
+        const themesText = splitCsv(pickField(item, ['Knowledge_Themes', 'knowledge_themes'])).join(', ');
+        const url = String(pickField(item, ['URL', 'url']) || '').trim();
+        const aff = resolveAffiliateLink(item);
 
-        const affiliateHtml = affiliate
-          ? `
-            <div class="affiliate-box">
-              <span class="affiliate-tag">${escapeHtml(affiliate.badge)}</span>
-              <a class="affiliate-link" href="${escapeHtml(affiliate.url)}" target="_blank" rel="noopener noreferrer sponsored">${escapeHtml(affiliate.label)}</a>
-              ${affiliate.pixelUrl ? `<img src="${escapeHtml(affiliate.pixelUrl)}" width="1" height="1" alt="" style="border:0;" />` : ''}
-            </div>
-          `
+        const actionHtml = action
+          ? `<div class="action-box"><span class="action-label">出発前のアクション</span><div class="action-text">${escapeHtml(action)}</div></div>`
           : '';
+
+        const affHtml = aff
+          ? `<div class="affiliate-box"><span class="affiliate-tag">${escapeHtml(aff.badge)}</span><a class="affiliate-link" href="${escapeHtml(aff.url)}" target="_blank" rel="noopener noreferrer sponsored">${escapeHtml(aff.label)}</a>${aff.pixelUrl ? `<img src="${escapeHtml(aff.pixelUrl)}" width="1" height="1" alt="" style="border:0;" />` : ''}</div>`
+          : '';
+
+        const linkHtml = url
+          ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">元コンテンツを開く →</a>`
+          : '<span></span>';
 
         return `
           <article class="card">
             <div class="card-top">
               <div class="meta-row">
-                <span class="badge">${mediaLabel}</span>
-                ${langLabel ? `<span class="badge-lang">${langLabel}</span>` : ''}
-                ${viewBadge}
+                <span class="badge">${escapeHtml(mediaType)}</span>
+                ${lang ? `<span class="badge-lang">${escapeHtml(lang)}</span>` : ''}
+                ${viewsText ? `<span class="badge-views">▶ ${escapeHtml(viewsText)}</span>` : ''}
               </div>
-              <button
-                type="button"
-                class="like-btn ${isLiked ? 'is-liked' : ''}"
-                data-like-key="${escapeHtml(key)}"
-                aria-pressed="${isLiked ? 'true' : 'false'}"
-                aria-label="${isLiked ? 'いいねを解除' : 'いいねする'}（現在 ${likeCount} 件）"
-                title="${isLiked ? 'いいねを解除' : 'いいねする'}"
-              >
+              <button type="button" class="like-btn ${isLiked ? 'is-liked' : ''}" data-item-key="${escapeHtml(key)}" aria-pressed="${isLiked ? 'true' : 'false'}">
                 <span class="like-icon">${isLiked ? '♥' : '♡'}</span>
-                <span class="like-count">${likeCount}</span>
+                <span class="like-count">${displayLikes}</span>
               </button>
             </div>
-            <h2 class="card-title">${title}</h2>
-            <div class="tags">
-              ${regionsText ? `<div><strong>地域:</strong> ${regionsText}</div>` : ''}
-              ${themesText ? `<div><strong>テーマ:</strong> ${themesText}</div>` : ''}
-            </div>
-            ${summary ? `<p class="summary">${summary}</p>` : ''}
-            ${action ? `<div class="action-box"><span class="action-label">出発前のアクション</span>${action}</div>` : ''}
-            ${affiliateHtml}
+            <h2 class="card-title">${escapeHtml(title)}</h2>
+            ${(regionsText || themesText) ? `<div class="tags">${regionsText ? `地域: ${escapeHtml(regionsText)}` : ''}${(regionsText && themesText) ? ' / ' : ''}${themesText ? `テーマ: ${escapeHtml(themesText)}` : ''}</div>` : ''}
+            ${summary ? `<p class="summary">${escapeHtml(summary)}</p>` : ''}
+            ${actionHtml}
+            ${affHtml}
             <div class="card-footer">
-              <span>${pubDate}</span>
-              <a href="${url}" target="_blank" rel="noopener noreferrer">元コンテンツを開く →</a>
+              <span>${pubDate ? escapeHtml(pubDate) : ''}</span>
+              ${linkHtml}
             </div>
           </article>
         `;
       }).join('');
-
-      grid.querySelectorAll('.like-btn').forEach(btn => {
-        btn.addEventListener('click', async () => {
-          const k = btn.getAttribute('data-like-key');
-          if (!k) return;
-
-          const targetItem = allItems.find((it, i) => getItemKey(it, i) === k);
-          const currentCount = targetItem ? getSharedLikeCount(targetItem) : 0;
-
-          let delta = 1;
-          if (likedIds.has(k)) {
-            likedIds.delete(k);
-            delta = -1;
-          } else {
-            likedIds.add(k);
-            delta = 1;
-          }
-
-          if (targetItem) {
-            targetItem.like_count = Math.max(0, currentCount + delta);
-          }
-
-          saveFavorites();
-          render();
-          await sendLikeDeltaToGas(k, delta);
-        });
-      });
     }
 
-    function resetFilters() {
+    function initFiltersFromItems(items) {
+      const regions = [];
+      const themes = [];
+      const mediaTypes = [];
+
+      items.forEach(item => {
+        splitCsv(pickField(item, ['Regions', 'regions'])).forEach(r => regions.push(r));
+        splitCsv(pickField(item, ['Knowledge_Themes', 'knowledge_themes'])).forEach(t => themes.push(t));
+        const m = String(pickField(item, ['Media_Type', 'media_type']) || '').trim();
+        if (m) mediaTypes.push(m);
+      });
+
+      populateCheckboxes('regionFilterGroup', 'region', regions);
+      populateCheckboxes('themeFilterGroup', 'theme', themes);
+      populateCheckboxes('mediaFilterGroup', 'media', mediaTypes);
+      bindCheckboxVisuals();
+    }
+
+    async function loadData() {
+      const countText = document.getElementById('countText');
+      try {
+        const res = await fetch(GAS_WEBAPP_URL);
+        const data = await res.json();
+        const rawList = Array.isArray(data.items) ? data.items : (Array.isArray(data) ? data : []);
+        allItems = rawList;
+        initFiltersFromItems(allItems);
+        render();
+      } catch (err) {
+        countText.textContent = 'データの読み込みに失敗しました。';
+        console.error(err);
+      }
+    }
+
+    document.querySelectorAll('.theme-jump-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const regionHint = btn.getAttribute('data-filter-region') || '';
+        const themeHint = btn.getAttribute('data-filter-theme') || '';
+        applyGuideFilter(regionHint, themeHint);
+      });
+    });
+
+    document.getElementById('sortSelect').addEventListener('change', render);
+    document.getElementById('searchInput').addEventListener('input', render);
+
+    document.getElementById('favOnlyCheckbox').addEventListener('change', () => {
+      syncCheckboxVisuals();
+      render();
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
       document.querySelectorAll('.checkbox-group input[type="checkbox"]').forEach(cb => {
         cb.checked = false;
       });
@@ -1168,67 +1281,28 @@
       document.getElementById('searchInput').value = '';
       syncCheckboxVisuals();
       render();
-    }
+    });
 
-    async function init() {
-      updateFavCounter();
-      bindCheckboxVisuals();
+    document.getElementById('cardsGrid').addEventListener('click', e => {
+      const btn = e.target.closest('.like-btn');
+      if (!btn) return;
+      const key = btn.getAttribute('data-item-key');
+      if (!key) return;
 
-      document.querySelectorAll('.theme-jump-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const r = btn.getAttribute('data-filter-region') || '';
-          const t = btn.getAttribute('data-filter-theme') || '';
-          applyGuideFilter(r, t);
-        });
-      });
-
-      if (!GAS_WEBAPP_URL || GAS_WEBAPP_URL.includes('YOUR_GAS_WEBAPP_URL_HERE')) {
-        document.getElementById('countText').textContent = 'URL未設定';
-        document.getElementById('cardsGrid').innerHTML =
-          '<div class="empty">index.html 内の GAS_WEBAPP_URL に、GASのウェブアプリURL（.../exec）を設定してください。</div>';
-        return;
+      let delta = 0;
+      if (likedIds.has(key)) {
+        likedIds.delete(key);
+        delta = -1;
+      } else {
+        likedIds.add(key);
+        delta = 1;
       }
-
-      try {
-        const res = await fetch(GAS_WEBAPP_URL);
-        if (!res.ok) {
-          throw new Error('HTTP ' + res.status);
-        }
-        const data = await res.json();
-        allItems = Array.isArray(data.items) ? data.items : [];
-
-        const allRegions = allItems.flatMap(i => splitCsv(pickField(i, ['Regions', 'regions'])));
-        const allThemes = allItems.flatMap(i => splitCsv(pickField(i, ['Knowledge_Themes', 'knowledge_themes'])));
-        const allMedia = allItems.map(i => String(pickField(i, ['Media_Type', 'media_type']) || '').trim());
-        const allLangs = allItems.map(i => String(pickField(i, ['language_group', 'Language_Group']) || '').trim());
-
-        populateCheckboxes('regionFilterGroup', 'reg', allRegions);
-        populateCheckboxes('themeFilterGroup', 'thm', allThemes);
-        populateCheckboxes('mediaFilterGroup', 'med', allMedia);
-        if (allLangs.some(Boolean)) {
-          populateCheckboxes('langFilterGroup', 'lng', allLangs);
-        }
-        bindCheckboxVisuals();
-        render();
-      } catch (err) {
-        console.error(err);
-        document.getElementById('countText').textContent = 'データ読み込みエラー';
-        document.getElementById('cardsGrid').innerHTML =
-          '<div class="empty">データの読み込みに失敗しました。GASのウェブアプリURL、デプロイの公開設定（「全員」）、およびシート名を確認してください。</div>';
-      }
-    }
-
-    document.getElementById('favOnlyCheckbox').addEventListener('change', () => {
-      syncCheckboxVisuals();
+      saveFavorites();
       render();
+      sendLikeDeltaToGas(key, delta);
     });
-    ['sortSelect', 'searchInput'].forEach(id => {
-      document.getElementById(id).addEventListener('input', render);
-      document.getElementById(id).addEventListener('change', render);
-    });
-    document.getElementById('resetBtn').addEventListener('click', resetFilters);
 
-    init();
+    loadData();
   </script>
 </body>
 </html>
