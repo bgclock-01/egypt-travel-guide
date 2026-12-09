@@ -774,6 +774,16 @@
       }
     ];
 
+    // 地域フィルターの包含・同義キーワード定義
+    // 親エリア選択時は子エリアも拾い、子エリア選択時はその地名を含むタイトル・本文・場所も拾う
+    const REGION_EXPANSION_GROUPS = [
+      ['紅海', 'フルガダ', 'シャルム', 'シャルム・エル・シェイク', 'シャルムエルシェイク', 'ダハブ', 'マルサアラム'],
+      ['カイロ', 'ギザ', 'ピラミッド', 'サッカラ', 'メンフィス', 'ダハシュール', '大エジプト博物館', 'GEM'],
+      ['ルクソール', 'アスワン', 'アブ・シンベル', 'アブシンベル', 'コム・オンボ', 'エドフ', 'デンデラ', 'アビドス'],
+      ['砂漠', '白砂漠', '黒砂漠', 'バハレイヤ', 'シワ', 'シワオアシス'],
+      ['アレクサンドリア', '地中海', 'エル・アラメイン', 'マルサ・マトルーフ']
+    ];
+
     let allItems = [];
     let likedIds = loadFavorites();
 
@@ -781,6 +791,58 @@
       return targetList.some(val =>
         keywords.some(kw => val.includes(kw))
       );
+    }
+
+    function normalizeForRegionMatch(str) {
+      return String(str || '')
+        .toLowerCase()
+        .replace(/[・\s \-‐‑–—]/g, '');
+    }
+
+    function buildRegionKeywords(selectedRegion) {
+      const keywords = new Set();
+      const raw = String(selectedRegion || '').trim();
+      if (!raw) return [];
+
+      keywords.add(raw);
+
+      // 「紅海（フルガダ・シャルム・ダハブ）」のような括弧内や区切り文字から個別地名を抽出
+      const stripped = raw.replace(/[（()）]/g, ' ');
+      stripped.split(/[・、,/／\s ]+/).forEach(part => {
+        const p = part.trim();
+        if (p.length >= 2) keywords.add(p);
+      });
+
+      // 「紅海（フルガダ・シャルム・ダハブ）」のような広いグループ名を選んだ場合は、同グループの関連地名もすべて含める
+      const isBroadGroupLabel = raw.includes('（') || raw.includes('(') || raw.includes('・');
+      if (isBroadGroupLabel) {
+        const normSelected = normalizeForRegionMatch(raw);
+        REGION_EXPANSION_GROUPS.forEach(group => {
+          const hitGroup = group.some(member => normSelected.includes(normalizeForRegionMatch(member)));
+          if (hitGroup) {
+            group.forEach(member => keywords.add(member));
+          }
+        });
+      }
+
+      return Array.from(keywords).map(normalizeForRegionMatch).filter(Boolean);
+    }
+
+    function matchesSelectedRegions(item, selectedRegions) {
+      if (selectedRegions.length === 0) return true;
+
+      const regionSearchTarget = normalizeForRegionMatch([
+        pickField(item, ['Regions', 'regions']),
+        getCleanTitle(item),
+        getCleanSummary(item),
+        pickField(item, ['Mentioned_Places', 'mentioned_places']),
+        pickField(item, ['Sub_Topics', 'sub_topics'])
+      ].join(' '));
+
+      return selectedRegions.some(selectedRegion => {
+        const keywords = buildRegionKeywords(selectedRegion);
+        return keywords.some(kw => regionSearchTarget.includes(kw));
+      });
     }
 
     function normalizeNewlines(value) {
@@ -1121,10 +1183,10 @@
         const itemMedia = String(pickField(item, ['Media_Type', 'media_type']) || '').trim();
         const itemLang = String(pickField(item, ['language_group', 'Language_Group']) || '').trim();
 
-        const regions = splitCsv(regionsVal);
         const themes = splitCsv(themesVal);
 
-        if (selectedRegions.length > 0 && !regions.some(r => selectedRegions.includes(r))) {
+        // 地域フィルタ：Regions列だけでなくタイトル・要約・出現場所も横断判定（親エリア⇔個別都市にも対応）
+        if (!matchesSelectedRegions(item, selectedRegions)) {
           return false;
         }
         if (selectedThemes.length > 0 && !themes.some(t => selectedThemes.includes(t))) {
