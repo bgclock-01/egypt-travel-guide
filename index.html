@@ -710,7 +710,6 @@
     const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxs0B5sdsXgkvbiIVuWOUE4ArvXhPXQVsJPhTxq4lM8AzpMlkgiRAfFijeoCpmXqXy_Nw/exec';
     const FAVORITES_STORAGE_KEY = 'egypt_travel_guide_likes_v1';
 
-    // アフィリエイト商材リンク設定
     const AFFILIATE_LINKS = {
       tour_cairo: {
         badge: 'PR',
@@ -740,7 +739,6 @@
       }
     };
 
-    // 上から順に評価し、最初に一致したルール1件のみを採用
     const AFFILIATE_RULES = [
       {
         match: (regions, themes) =>
@@ -774,8 +772,6 @@
       }
     ];
 
-    // 地域フィルターの包含・同義キーワード定義
-    // 親エリア選択時は子エリアも拾い、子エリア選択時はその地名を含むタイトル・本文・場所も拾う
     const REGION_EXPANSION_GROUPS = [
       ['紅海', 'フルガダ', 'シャルム', 'シャルム・エル・シェイク', 'シャルムエルシェイク', 'ダハブ', 'マルサアラム'],
       ['カイロ', 'ギザ', 'ピラミッド', 'サッカラ', 'メンフィス', 'ダハシュール', '大エジプト博物館', 'GEM'],
@@ -806,14 +802,12 @@
 
       keywords.add(raw);
 
-      // 「紅海（フルガダ・シャルム・ダハブ）」のような括弧内や区切り文字から個別地名を抽出
       const stripped = raw.replace(/[（()）]/g, ' ');
       stripped.split(/[・、,/／\s ]+/).forEach(part => {
         const p = part.trim();
         if (p.length >= 2) keywords.add(p);
       });
 
-      // 「紅海（フルガダ・シャルム・ダハブ）」のような広いグループ名を選んだ場合は、同グループの関連地名もすべて含める
       const isBroadGroupLabel = raw.includes('（') || raw.includes('(') || raw.includes('・');
       if (isBroadGroupLabel) {
         const normSelected = normalizeForRegionMatch(raw);
@@ -912,6 +906,8 @@
         item.JSON,
         item.data_json,
         item.payload,
+        item.Raw_JSON,
+        item.raw_json,
         item.Summary_3lines,
         item.summary_3lines,
         item.Catch_Title,
@@ -1062,38 +1058,58 @@
     function getNumericViewCount(item) {
       const raw = pickField(item, ['view_count', 'View_Count', 'viewCount']);
       const num = Number(String(raw || '').replace(/,/g, ''));
-      return isNaN(num) ? -1 : num;
+      return isNaN(num) ? 0 : num;
     }
 
     function splitCsv(val) {
-      return String(val || '')
-        .split(/[,、\n]+/)
+      if (!val) return [];
+      if (Array.isArray(val)) {
+        return val.map(v => String(v || '').trim()).filter(Boolean);
+      }
+      return String(val)
+        .split(/[,、/／]/)
         .map(s => s.trim())
         .filter(Boolean);
     }
 
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
+    function getLanguageGroup(item) {
+      const direct = String(
+        pickField(item, ['Language_Group', 'language_group', 'lang_group', 'langGroup']) || ''
+      ).trim();
+      if (direct) return direct;
 
-    async function sendLikeDeltaToGas(itemKey, delta) {
-      try {
-        await fetch(GAS_WEBAPP_URL, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ itemKey: itemKey, delta: delta })
-        });
-      } catch (err) {
-        console.error('Failed to sync like to GAS:', err);
+      const parsedJson = parseEmbeddedJson(item);
+      if (parsedJson && parsedJson.language_group != null && String(parsedJson.language_group).trim() !== '') {
+        return String(parsedJson.language_group).trim();
       }
+
+      const rawJsonText = String(
+        pickField(item, ['Raw_JSON', 'raw_json', 'json', 'JSON', 'data_json', 'payload']) || ''
+      ).trim();
+      if (rawJsonText) {
+        try {
+          const obj = JSON.parse(rawJsonText);
+          if (obj && typeof obj === 'object' && obj.language_group != null && String(obj.language_group).trim() !== '') {
+            return String(obj.language_group).trim();
+          }
+        } catch (_e) {
+          const m = rawJsonText.match(/"language_group"\s*:\s*"([^"]+)"/i);
+          if (m && m[1]) return String(m[1]).trim();
+        }
+      }
+
+      return '日本語';
     }
 
-    function syncCheckboxVisuals() {
+    function getCheckedValues(containerId) {
+      const container = document.getElementById(containerId);
+      if (!container) return [];
+      return Array.from(container.querySelectorAll('input[type="checkbox"]:checked'))
+        .map(cb => String(cb.value || '').trim())
+        .filter(Boolean);
+    }
+
+    function syncCheckboxVisualStates() {
       document.querySelectorAll('.checkbox-item').forEach(label => {
         const input = label.querySelector('input[type="checkbox"]');
         if (input) {
@@ -1107,264 +1123,291 @@
       }
     }
 
-    function bindCheckboxVisuals() {
-      document.querySelectorAll('.checkbox-group input[type="checkbox"]').forEach(cb => {
-        cb.removeEventListener('change', onCheckboxChange);
-        cb.addEventListener('change', onCheckboxChange);
+    function populateDynamicFilters(items) {
+      const regionSet = new Set();
+      const themeSet = new Set();
+      const mediaSet = new Set();
+
+      items.forEach(item => {
+        splitCsv(pickField(item, ['Regions', 'regions'])).forEach(r => regionSet.add(r));
+        splitCsv(pickField(item, ['Knowledge_Themes', 'knowledge_themes'])).forEach(t => themeSet.add(t));
+        const m = String(pickField(item, ['Media_Type', 'media_type', 'Media', 'media']) || '').trim();
+        if (m) mediaSet.add(m);
       });
-      syncCheckboxVisuals();
+
+      renderCheckboxGroup('regionFilterGroup', 'reg', Array.from(regionSet));
+      renderCheckboxGroup('themeFilterGroup', 'thm', Array.from(themeSet));
+      renderCheckboxGroup('mediaFilterGroup', 'med', Array.from(mediaSet));
     }
 
-    function onCheckboxChange() {
-      syncCheckboxVisuals();
-      render();
-    }
-
-    function populateCheckboxes(containerId, namePrefix, values) {
+    function renderCheckboxGroup(containerId, prefix, values) {
       const container = document.getElementById(containerId);
-      const unique = Array.from(new Set(values)).filter(Boolean);
-      container.innerHTML = unique.map((v, idx) => {
-        const id = `${namePrefix}_${idx}`;
+      if (!container) return;
+      container.innerHTML = values.map((val, idx) => {
+        const id = `${prefix}_${idx}`;
+        const safeVal = escapeHtml(val);
         return `
           <label class="checkbox-item" for="${id}">
-            <input type="checkbox" id="${id}" value="${escapeHtml(v)}" />
-            <span>${escapeHtml(v)}</span>
+            <input type="checkbox" id="${id}" value="${safeVal}" />
+            <span>${safeVal}</span>
           </label>
         `;
       }).join('');
     }
 
-    function getCheckedValues(containerId) {
-      return Array.from(
-        document.querySelectorAll(`#${containerId} input[type="checkbox"]:checked`)
-      ).map(el => el.value);
-    }
+    function matchesSelectedLanguages(item, selectedLangs) {
+      if (!selectedLangs || selectedLangs.length === 0) return true;
+      const lang = getLanguageGroup(item);
 
-    function applyGuideFilter(regionHint, themeHint) {
-      document.querySelectorAll('.checkbox-group input[type="checkbox"]').forEach(cb => {
-        cb.checked = false;
+      return selectedLangs.some(sel => {
+        const target = String(sel || '').trim();
+        if (target === '日本語以外') {
+          return lang === '日本語以外' || (lang !== '' && lang !== '日本語');
+        }
+        return lang === target;
       });
-
-      if (regionHint) {
-        document.querySelectorAll('#regionFilterGroup input[type="checkbox"]').forEach(cb => {
-          if (cb.value.includes(regionHint)) cb.checked = true;
-        });
-      }
-      if (themeHint) {
-        document.querySelectorAll('#themeFilterGroup input[type="checkbox"]').forEach(cb => {
-          if (cb.value.includes(themeHint)) cb.checked = true;
-        });
-      }
-
-      syncCheckboxVisuals();
-      render();
-      document.querySelector('.controls')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
-    function render() {
-      updateFavCounter();
+    function matchesSelectedThemes(item, selectedThemes) {
+      if (!selectedThemes || selectedThemes.length === 0) return true;
+      const itemThemes = splitCsv(pickField(item, ['Knowledge_Themes', 'knowledge_themes']));
+      return selectedThemes.some(sel =>
+        itemThemes.some(t => t.includes(sel) || sel.includes(t))
+      );
+    }
+
+    function matchesSelectedMedia(item, selectedMedia) {
+      if (!selectedMedia || selectedMedia.length === 0) return true;
+      const itemMedia = String(pickField(item, ['Media_Type', 'media_type', 'Media', 'media']) || '').trim();
+      return selectedMedia.includes(itemMedia);
+    }
+
+    function matchesKeyword(item, keyword) {
+      const q = String(keyword || '').trim().toLowerCase();
+      if (!q) return true;
+      const hay = [
+        getCleanTitle(item),
+        getCleanSummary(item),
+        getCleanAction(item),
+        pickField(item, ['Regions', 'regions']),
+        pickField(item, ['Knowledge_Themes', 'knowledge_themes']),
+        pickField(item, ['Mentioned_Places', 'mentioned_places']),
+        pickField(item, ['Sub_Topics', 'sub_topics']),
+        getLanguageGroup(item)
+      ].join(' ').toLowerCase();
+      return hay.includes(q);
+    }
+
+    function applyFiltersAndRender() {
+      syncCheckboxVisualStates();
 
       const selectedRegions = getCheckedValues('regionFilterGroup');
       const selectedThemes = getCheckedValues('themeFilterGroup');
       const selectedMedia = getCheckedValues('mediaFilterGroup');
       const selectedLangs = getCheckedValues('langFilterGroup');
-      const favOnly = document.getElementById('favOnlyCheckbox').checked;
-      const sort = document.getElementById('sortSelect').value;
-      const kw = document.getElementById('searchInput').value.trim().toLowerCase();
+      const favOnly = Boolean(document.getElementById('favOnlyCheckbox')?.checked);
+      const sortBy = document.getElementById('sortSelect')?.value || 'default';
+      const keyword = document.getElementById('searchInput')?.value || '';
 
       let filtered = allItems.filter((item, idx) => {
         const key = getItemKey(item, idx);
-        if (favOnly && !likedIds.has(key)) {
-          return false;
-        }
-
-        const regionsVal = pickField(item, ['Regions', 'regions']);
-        const themesVal = pickField(item, ['Knowledge_Themes', 'knowledge_themes']);
-        const itemMedia = String(pickField(item, ['Media_Type', 'media_type']) || '').trim();
-        const itemLang = String(pickField(item, ['language_group', 'Language_Group']) || '').trim();
-
-        const themes = splitCsv(themesVal);
-
-        // 地域フィルタ：Regions列だけでなくタイトル・要約・出現場所も横断判定（親エリア⇔個別都市にも対応）
-        if (!matchesSelectedRegions(item, selectedRegions)) {
-          return false;
-        }
-        if (selectedThemes.length > 0 && !themes.some(t => selectedThemes.includes(t))) {
-          return false;
-        }
-        if (selectedMedia.length > 0 && !selectedMedia.includes(itemMedia)) {
-          return false;
-        }
-        if (selectedLangs.length > 0 && !selectedLangs.includes(itemLang)) {
-          return false;
-        }
-
-        if (kw) {
-          const haystack = [
-            getCleanTitle(item),
-            getCleanSummary(item),
-            getCleanAction(item),
-            regionsVal,
-            themesVal,
-            pickField(item, ['Mentioned_Places', 'mentioned_places']),
-            pickField(item, ['Sub_Topics', 'sub_topics'])
-          ].join(' ').toLowerCase();
-          if (!haystack.includes(kw)) return false;
-        }
+        if (favOnly && !likedIds.has(key)) return false;
+        if (!matchesSelectedRegions(item, selectedRegions)) return false;
+        if (!matchesSelectedThemes(item, selectedThemes)) return false;
+        if (!matchesSelectedMedia(item, selectedMedia)) return false;
+        if (!matchesSelectedLanguages(item, selectedLangs)) return false;
+        if (!matchesKeyword(item, keyword)) return false;
         return true;
       });
 
-      if (sort === 'views_desc') {
+      if (sortBy === 'views_desc') {
         filtered = filtered.slice().sort((a, b) => getNumericViewCount(b) - getNumericViewCount(a));
-      } else if (sort === 'likes_desc') {
+      } else if (sortBy === 'likes_desc') {
         filtered = filtered.slice().sort((a, b) => getSharedLikeCount(b) - getSharedLikeCount(a));
       }
 
-      document.getElementById('countText').textContent = `${filtered.length} 件表示（全 ${allItems.length} 件）`;
-      const grid = document.getElementById('cardsGrid');
+      renderCards(filtered);
+      updateCountText(filtered.length, allItems.length);
+      updateFavCounter();
+    }
 
-      if (filtered.length === 0) {
-        grid.innerHTML = '<div class="empty">条件に一致する記事・動画が見つかりませんでした。</div>';
+    function updateCountText(shownCount, totalCount) {
+      const el = document.getElementById('countText');
+      if (!el) return;
+      el.textContent = `${shownCount} 件表示（全 ${totalCount} 件）`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function renderCards(items) {
+      const grid = document.getElementById('cardsGrid');
+      if (!grid) return;
+
+      if (!items || items.length === 0) {
+        grid.innerHTML = '<div class="empty">条件に一致する記事・動画が見つかりませんでした。「条件をリセット」をお試しください。</div>';
         return;
       }
 
-      grid.innerHTML = filtered.map((item, idx) => {
+      grid.innerHTML = items.map((item, idx) => {
         const key = getItemKey(item, idx);
         const isLiked = likedIds.has(key);
-        const baseLikes = getSharedLikeCount(item);
-        const displayLikes = Math.max(0, baseLikes + (isLiked ? 1 : 0));
-
-        const title = getCleanTitle(item);
-        const summary = getCleanSummary(item);
-        const action = getCleanAction(item);
-        const mediaType = String(pickField(item, ['Media_Type', 'media_type']) || '記事').trim();
-        const lang = String(pickField(item, ['language_group', 'Language_Group']) || '').trim();
+        const likeCount = getSharedLikeCount(item) + (isLiked ? 1 : 0);
+        const mediaType = escapeHtml(pickField(item, ['Media_Type', 'media_type']) || '記事');
+        const langGroup = escapeHtml(getLanguageGroup(item));
         const viewsText = formatViewCount(pickField(item, ['view_count', 'View_Count', 'viewCount']));
-        const pubDate = formatDateOnly(pickField(item, ['Published_Date', 'published_date']));
-        const regionsText = splitCsv(pickField(item, ['Regions', 'regions'])).join(', ');
-        const themesText = splitCsv(pickField(item, ['Knowledge_Themes', 'knowledge_themes'])).join(', ');
-        const url = String(pickField(item, ['URL', 'url']) || '').trim();
+        const title = escapeHtml(getCleanTitle(item));
+        const summary = escapeHtml(getCleanSummary(item));
+        const action = escapeHtml(getCleanAction(item));
+        const regions = escapeHtml(pickField(item, ['Regions', 'regions']) || '');
+        const themes = escapeHtml(pickField(item, ['Knowledge_Themes', 'knowledge_themes']) || '');
+        const dateStr = escapeHtml(formatDateOnly(pickField(item, ['Published_Date', 'published_date'])));
+        const sourceUrl = String(pickField(item, ['URL', 'url']) || '').trim();
         const aff = resolveAffiliateLink(item);
 
-        const actionHtml = action
-          ? `<div class="action-box"><span class="action-label">出発前のアクション</span><div class="action-text">${escapeHtml(action)}</div></div>`
-          : '';
-
-        const affHtml = aff
-          ? `<div class="affiliate-box"><span class="affiliate-tag">${escapeHtml(aff.badge)}</span><a class="affiliate-link" href="${escapeHtml(aff.url)}" target="_blank" rel="noopener noreferrer sponsored">${escapeHtml(aff.label)}</a>${aff.pixelUrl ? `<img src="${escapeHtml(aff.pixelUrl)}" width="1" height="1" alt="" style="border:0;" />` : ''}</div>`
-          : '';
-
-        const linkHtml = url
-          ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">元コンテンツを開く →</a>`
-          : '<span></span>';
+        const tagsParts = [];
+        if (regions) tagsParts.push(`📍 ${regions}`);
+        if (themes) tagsParts.push(`🏷️ ${themes}`);
 
         return `
           <article class="card">
             <div class="card-top">
               <div class="meta-row">
-                <span class="badge">${escapeHtml(mediaType)}</span>
-                ${lang ? `<span class="badge-lang">${escapeHtml(lang)}</span>` : ''}
+                <span class="badge">${mediaType}</span>
+                <span class="badge-lang">${langGroup}</span>
                 ${viewsText ? `<span class="badge-views">▶ ${escapeHtml(viewsText)}</span>` : ''}
               </div>
-              <button type="button" class="like-btn ${isLiked ? 'is-liked' : ''}" data-item-key="${escapeHtml(key)}" aria-pressed="${isLiked ? 'true' : 'false'}">
+              <button
+                type="button"
+                class="like-btn ${isLiked ? 'is-liked' : ''}"
+                data-item-key="${escapeHtml(key)}"
+                aria-pressed="${isLiked}"
+                aria-label="いいね"
+              >
                 <span class="like-icon">${isLiked ? '♥' : '♡'}</span>
-                <span class="like-count">${displayLikes}</span>
+                <span class="like-count">${likeCount}</span>
               </button>
             </div>
-            <h2 class="card-title">${escapeHtml(title)}</h2>
-            ${(regionsText || themesText) ? `<div class="tags">${regionsText ? `地域: ${escapeHtml(regionsText)}` : ''}${(regionsText && themesText) ? ' / ' : ''}${themesText ? `テーマ: ${escapeHtml(themesText)}` : ''}</div>` : ''}
-            ${summary ? `<p class="summary">${escapeHtml(summary)}</p>` : ''}
-            ${actionHtml}
-            ${affHtml}
+
+            <h3 class="card-title">${title}</h3>
+            ${tagsParts.length ? `<div class="tags">${tagsParts.join(' ')}</div>` : ''}
+            ${summary ? `<p class="summary">${summary}</p>` : ''}
+
+            ${action ? `
+              <div class="action-box">
+                <span class="action-label">旅行前の準備・注意点</span>
+                <div class="action-text">${action}</div>
+              </div>
+            ` : ''}
+
+            ${aff ? `
+              <div class="affiliate-box">
+                <span class="affiliate-tag">${escapeHtml(aff.badge || 'PR')}</span>
+                <a class="affiliate-link" href="${escapeHtml(aff.url)}" target="_blank" rel="noopener noreferrer sponsored">${escapeHtml(aff.label)}</a>
+              </div>
+            ` : ''}
+
             <div class="card-footer">
-              <span>${pubDate ? escapeHtml(pubDate) : ''}</span>
-              ${linkHtml}
+              <span>${dateStr || ''}</span>
+              ${sourceUrl ? `<a href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener noreferrer">元記事・動画を見る →</a>` : '<span></span>'}
             </div>
           </article>
         `;
       }).join('');
     }
 
-    function initFiltersFromItems(items) {
-      const regions = [];
-      const themes = [];
-      const mediaTypes = [];
-
-      items.forEach(item => {
-        splitCsv(pickField(item, ['Regions', 'regions'])).forEach(r => regions.push(r));
-        splitCsv(pickField(item, ['Knowledge_Themes', 'knowledge_themes'])).forEach(t => themes.push(t));
-        const m = String(pickField(item, ['Media_Type', 'media_type']) || '').trim();
-        if (m) mediaTypes.push(m);
+    function bindEvents() {
+      ['regionFilterGroup', 'themeFilterGroup', 'mediaFilterGroup', 'langFilterGroup'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('change', applyFiltersAndRender);
       });
 
-      populateCheckboxes('regionFilterGroup', 'region', regions);
-      populateCheckboxes('themeFilterGroup', 'theme', themes);
-      populateCheckboxes('mediaFilterGroup', 'media', mediaTypes);
-      bindCheckboxVisuals();
+      document.getElementById('favOnlyCheckbox')?.addEventListener('change', applyFiltersAndRender);
+      document.getElementById('sortSelect')?.addEventListener('change', applyFiltersAndRender);
+      document.getElementById('searchInput')?.addEventListener('input', applyFiltersAndRender);
+
+      document.getElementById('resetBtn')?.addEventListener('click', () => {
+        document.querySelectorAll('.controls input[type="checkbox"]').forEach(cb => {
+          cb.checked = false;
+        });
+        const favCb = document.getElementById('favOnlyCheckbox');
+        if (favCb) favCb.checked = false;
+        const sortEl = document.getElementById('sortSelect');
+        if (sortEl) sortEl.value = 'default';
+        const searchEl = document.getElementById('searchInput');
+        if (searchEl) searchEl.value = '';
+        applyFiltersAndRender();
+      });
+
+      document.getElementById('cardsGrid')?.addEventListener('click', e => {
+        const btn = e.target.closest('.like-btn');
+        if (!btn) return;
+        const key = btn.getAttribute('data-item-key');
+        if (!key) return;
+        if (likedIds.has(key)) {
+          likedIds.delete(key);
+        } else {
+          likedIds.add(key);
+        }
+        saveFavorites();
+        applyFiltersAndRender();
+      });
+
+      document.querySelectorAll('.theme-jump-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetRegion = btn.getAttribute('data-filter-region') || '';
+          const targetTheme = btn.getAttribute('data-filter-theme') || '';
+
+          document.querySelectorAll('.controls input[type="checkbox"]').forEach(cb => {
+            cb.checked = false;
+          });
+
+          if (targetRegion) {
+            document.querySelectorAll('#regionFilterGroup input[type="checkbox"]').forEach(cb => {
+              if (cb.value.includes(targetRegion)) cb.checked = true;
+            });
+          }
+          if (targetTheme) {
+            document.querySelectorAll('#themeFilterGroup input[type="checkbox"]').forEach(cb => {
+              if (cb.value.includes(targetTheme)) cb.checked = true;
+            });
+          }
+
+          applyFiltersAndRender();
+          document.querySelector('.controls')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
     }
 
-    async function loadData() {
-      const countText = document.getElementById('countText');
+    async function initApp() {
+      bindEvents();
+      updateFavCounter();
+
       try {
         const res = await fetch(GAS_WEBAPP_URL);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
-        const rawList = Array.isArray(data.items) ? data.items : (Array.isArray(data) ? data : []);
-        allItems = rawList;
-        initFiltersFromItems(allItems);
-        render();
+        allItems = Array.isArray(data) ? data : (Array.isArray(data.items) ? data.items : (Array.isArray(data.rows) ? data.rows : []));
+        populateDynamicFilters(allItems);
+        applyFiltersAndRender();
       } catch (err) {
-        countText.textContent = 'データの読み込みに失敗しました。';
-        console.error(err);
+        console.error('Failed to load items:', err);
+        const countEl = document.getElementById('countText');
+        if (countEl) countEl.textContent = 'データの読み込みに失敗しました';
+        const grid = document.getElementById('cardsGrid');
+        if (grid) {
+          grid.innerHTML = `<div class="empty">データの取得に失敗しました（${escapeHtml(err.message)}）。時間をおいて再度お試しください。</div>`;
+        }
       }
     }
 
-    document.querySelectorAll('.theme-jump-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const regionHint = btn.getAttribute('data-filter-region') || '';
-        const themeHint = btn.getAttribute('data-filter-theme') || '';
-        applyGuideFilter(regionHint, themeHint);
-      });
-    });
-
-    document.getElementById('sortSelect').addEventListener('change', render);
-    document.getElementById('searchInput').addEventListener('input', render);
-
-    document.getElementById('favOnlyCheckbox').addEventListener('change', () => {
-      syncCheckboxVisuals();
-      render();
-    });
-
-    document.getElementById('resetBtn').addEventListener('click', () => {
-      document.querySelectorAll('.checkbox-group input[type="checkbox"]').forEach(cb => {
-        cb.checked = false;
-      });
-      document.getElementById('favOnlyCheckbox').checked = false;
-      document.getElementById('sortSelect').value = 'default';
-      document.getElementById('searchInput').value = '';
-      syncCheckboxVisuals();
-      render();
-    });
-
-    document.getElementById('cardsGrid').addEventListener('click', e => {
-      const btn = e.target.closest('.like-btn');
-      if (!btn) return;
-      const key = btn.getAttribute('data-item-key');
-      if (!key) return;
-
-      let delta = 0;
-      if (likedIds.has(key)) {
-        likedIds.delete(key);
-        delta = -1;
-      } else {
-        likedIds.add(key);
-        delta = 1;
-      }
-      saveFavorites();
-      render();
-      sendLikeDeltaToGas(key, delta);
-    });
-
-    loadData();
+    initApp();
   </script>
 </body>
 </html>
