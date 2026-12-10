@@ -1213,6 +1213,7 @@
       const keyword = document.getElementById('searchInput')?.value || '';
 
       let filtered = allItems.filter((item, idx) => {
+        if (isExcludedItem(item)) return false;
         const key = getItemKey(item, idx);
         if (favOnly && !likedIds.has(key)) return false;
         if (!matchesSelectedRegions(item, selectedRegions)) return false;
