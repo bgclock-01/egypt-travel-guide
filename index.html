@@ -1071,7 +1071,10 @@
         .map(s => s.trim())
         .filter(Boolean);
     }
-
+    function isExcludedItem(item) {
+      const status = String(pickField(item, ['Status', 'status']) || '').trim();
+      return status === '除外';
+    }
     function getLanguageGroup(item) {
       const direct = String(
         pickField(item, ['Language_Group', 'language_group', 'lang_group', 'langGroup']) || ''
