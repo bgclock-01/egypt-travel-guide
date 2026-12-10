@@ -5,6 +5,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>みんなのリアルエジプト旅 ｜ 行く前に絶対確認すべき現地リスク・対策まとめ</title>
+  <meta name="description" content="エジプト旅行の出発前に知っておきたい治安・詐欺・お金・移動・持ち物を、YouTube・TikTok・note・4travel・ブログの体験談から要点整理。日本語3行要約と出発前アクション付き。" />
+  <meta name="theme-color" content="#0a3550" />
   <script nowprocket data-noptimize="1" data-cfasync="false" data-wpfc-render="false" seraph-accel-crit="1" data-no-defer="1" data-cmp-ab="2">
   (function () {
       var script = document.createElement("script");
@@ -16,635 +18,386 @@
 </script>
   <style>
     :root {
-      --bg: #f7f4ee;
-      --surface: #ffffff;
-      --text: #1f2421;
-      --muted: #5c6660;
-      --border: #e3ddd2;
-      --accent: #b45309;
-      --accent-soft: #fef3c7;
-      --selected-bg: #b45309;
-      --selected-border: #92400e;
-      --selected-text: #ffffff;
-      --yt-bg: #fef2f2;
-      --yt-text: #b91c1c;
-      --heart-active: #e11d48;
-      --heart-soft: #ffe4e6;
-      --pr-bg: #f8fafc;
-      --pr-border: #cbd5e1;
-      --pr-text: #475569;
+      --bg: #f5efe2;
+      --bg-deep: #ece2cb;
+      --surface: #fffdf8;
+      --ink: #1c2a33;
+      --muted: #5d6a70;
+      --line: #e2d8c1;
+      --nile: #0f4c6e;
+      --nile-deep: #0a3550;
+      --nile-soft: #e3f0f6;
+      --gold: #a9751d;
+      --gold-soft: #f8ecd0;
+      --warn: #a6402a;
+      --warn-soft: #fbe9e3;
+      --ok: #2f6b4f;
+      --ok-soft: #e2f1e9;
+      --yt: #c4302b;
+      --tt: #14181b;
+      --heart: #e11d48;
+      --radius: 14px;
+      --shadow: 0 1px 2px rgba(30, 40, 50, .06), 0 8px 24px rgba(30, 40, 50, .07);
+      --serif: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Noto Sans JP", Meiryo, sans-serif;
     }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #10181d;
+        --bg-deep: #0c1317;
+        --surface: #1a262e;
+        --ink: #eae6da;
+        --muted: #a3adb2;
+        --line: #2b3a44;
+        --nile: #7cc0e0;
+        --nile-soft: #17313f;
+        --gold: #e0b45c;
+        --gold-soft: #34291a;
+        --warn: #f2917a;
+        --warn-soft: #3a211b;
+        --ok: #84cfa8;
+        --ok-soft: #1b3328;
+        --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .25);
+      }
+    }
+
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+      font-family: var(--sans);
       background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
+      color: var(--ink);
+      line-height: 1.75;
+      -webkit-text-size-adjust: 100%;
     }
-    header {
-      background: linear-gradient(135deg, #292524 0%, #78350f 100%);
-      color: #fff;
-      padding: 28px 20px;
+    a { color: var(--nile); }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 6px; }
+    .wrap { width: min(1120px, 100% - 32px); margin-inline: auto; }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+    /* ---------- Hero ---------- */
+    .hero {
+      position: relative;
+      color: #f6f0e0;
+      background: linear-gradient(165deg, #0a3550 0%, #0f4c6e 58%, #1a6684 100%);
+      overflow: hidden;
+      padding: 48px 0 108px;
     }
-    .container {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 0 16px;
+    .hero::before {
+      content: "";
+      position: absolute; right: -60px; top: -60px;
+      width: 260px; height: 260px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(240, 195, 100, .55), rgba(240, 195, 100, 0) 68%);
     }
-    header h1 {
-      margin: 0 0 6px;
-      font-size: 1.5rem;
+    .hero-art { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 96px; display: block; }
+    .hero-ground { fill: var(--bg); }
+    .eyebrow { margin: 0 0 10px; font-size: .75rem; letter-spacing: .22em; color: #f0c364; font-weight: 700; }
+    .hero h1 { margin: 0; font-family: var(--serif); font-weight: 700; line-height: 1.3; }
+    .hero h1 .t1 { display: block; font-size: clamp(1.5rem, 6.2vw, 3rem); letter-spacing: .02em; white-space: nowrap; }
+    .hero h1 .t2 { display: block; margin-top: 6px; font-size: clamp(.95rem, 2.8vw, 1.25rem); font-weight: 500; color: #e6dcc3; }
+    .hero h1 .sep { display: none; }
+    .hero .lead { max-width: 40em; margin: 18px 0 0; font-size: .98rem; color: #e9e2cf; }
+    .hero-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid transparent;
+      font-weight: 700; font-size: .95rem; text-decoration: none;
     }
-    header p {
-      margin: 0;
-      color: #fde68a;
-      font-size: 0.92rem;
-    }
+    .btn-gold { background: #f0c364; color: #2b1d04; }
+    .btn-ghost { border-color: rgba(255, 255, 255, .45); color: #fff; background: rgba(255, 255, 255, .08); }
+    .hero-stats { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 26px 0 0; padding: 0; list-style: none; font-size: .85rem; color: #d9d0b8; }
+    .hero-stats strong { font-size: 1.25rem; color: #fff; margin-right: 3px; font-family: var(--serif); }
+
+    /* ---------- Layout ---------- */
+    main { padding-bottom: 40px; }
     .pr-notice {
-      margin-top: 14px;
-      background: #fffbeb;
-      border: 1px solid #fde68a;
-      color: #78350f;
-      border-radius: 8px;
-      padding: 8px 14px;
-      font-size: 0.78rem;
+      margin: -56px auto 22px; position: relative; z-index: 2;
+      padding: 10px 14px; font-size: .78rem; color: var(--muted);
+      background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow);
     }
-    .site-guide {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px 20px;
-      margin-top: 12px;
-      font-size: 0.88rem;
-      color: var(--text);
+    .section-head { margin: 34px 0 14px; }
+    .section-head h2 { margin: 0; font-family: var(--serif); font-size: clamp(1.3rem, 4vw, 1.65rem); line-height: 1.4; }
+    .section-head p { margin: 6px 0 0; color: var(--muted); font-size: .9rem; }
+
+    /* ---------- Steps ---------- */
+    .steps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 0; padding: 0; list-style: none; }
+    @media (min-width: 760px) { .steps { grid-template-columns: repeat(3, 1fr); gap: 14px; } }
+    .step {
+      position: relative; width: 100%; height: 100%; text-align: left;
+      padding: 14px 14px 12px 14px; border-radius: var(--radius);
+      background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow);
+      display: flex; flex-direction: column; gap: 4px;
+      transition: transform .15s ease, border-color .15s ease;
     }
-    .site-guide h2 {
-      margin: 0 0 8px;
-      font-size: 1.05rem;
-      color: var(--accent);
+    .step:hover { transform: translateY(-2px); border-color: var(--gold); }
+    .step[aria-pressed="true"] { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold) inset, var(--shadow); background: var(--gold-soft); }
+    .step-no {
+      display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+      background: var(--nile-deep); color: #f0c364; font-family: var(--serif); font-weight: 700; font-size: .95rem;
     }
-    .site-guide p {
-      margin: 0 0 10px;
-      color: var(--muted);
+    @media (prefers-color-scheme: dark) { .step-no { background: #0b2a3d; } }
+    .step-title { font-weight: 700; font-size: 1rem; line-height: 1.4; margin-top: 4px; }
+    .step-desc { font-size: .8rem; color: var(--muted); line-height: 1.55; flex: 1; }
+    .step-meta { display: flex; justify-content: space-between; font-size: .75rem; color: var(--muted); margin-top: 6px; }
+    .progress { height: 5px; border-radius: 99px; background: var(--line); overflow: hidden; }
+    .progress > i { display: block; height: 100%; width: 0; background: var(--ok); transition: width .3s ease; }
+
+    /* ---------- Toolbar ---------- */
+    .library { scroll-margin-top: 8px; }
+    .toolbar {
+      position: sticky; top: 0; z-index: 20;
+      margin: 0 -16px; padding: 10px 16px;
+      background: color-mix(in srgb, var(--bg) 92%, transparent);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
     }
-    .site-guide-points {
-      margin: 0;
-      padding-left: 18px;
-      color: var(--text);
-      font-size: 0.85rem;
+    .toolbar-row { display: flex; gap: 8px; align-items: center; }
+    .search { position: relative; flex: 1; min-width: 0; }
+    .search input {
+      width: 100%; height: 44px; padding: 0 14px 0 40px;
+      border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 16px;
     }
-    .site-guide-points li {
-      margin-bottom: 4px;
+    .search svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--muted); pointer-events: none; }
+    .tool-btn {
+      position: relative; height: 44px; padding: 0 16px; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--surface); font-weight: 700; font-size: .9rem; white-space: nowrap;
     }
-    .theme-guides {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px 18px;
-      margin: 14px 0 16px;
+    .tool-btn[aria-expanded="true"] { border-color: var(--nile); color: var(--nile); }
+    .tool-btn .count {
+      display: none; margin-left: 6px; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 99px;
+      background: var(--gold); color: #fff; font-size: .72rem; line-height: 20px; text-align: center;
     }
-    .theme-guides-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 10px;
+    .tool-btn .count.on { display: inline-block; }
+    .sort-select {
+      height: 44px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+      padding: 0 12px; font: inherit; font-size: .88rem; max-width: 150px;
     }
-    .theme-guides-header h2 {
-      margin: 0;
-      font-size: 1rem;
-      color: var(--accent);
+    @media (max-width: 560px) { .sort-select { display: none; } .mobile-sort { display: block !important; } }
+    .mobile-sort { display: none; }
+
+    .filter-panel {
+      margin-top: 10px; padding: 14px; border-radius: var(--radius);
+      background: var(--surface); border: 1px solid var(--line);
+      max-height: 62vh; overflow-y: auto;
     }
-    .theme-guides-header span {
-      font-size: 0.8rem;
-      color: var(--muted);
+    .filter-panel[hidden] { display: none; }
+    .fgroup + .fgroup { margin-top: 14px; }
+    .fgroup h3 { margin: 0 0 6px; font-size: .78rem; letter-spacing: .06em; color: var(--muted); }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line);
+      background: var(--bg); font-size: .85rem; display: inline-flex; align-items: center; gap: 6px;
     }
-    .theme-guide-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 10px;
+    .chip small { color: var(--muted); font-size: .72rem; }
+    .chip[aria-pressed="true"] { background: var(--nile-deep); border-color: var(--nile-deep); color: #fff; }
+    .chip[aria-pressed="true"] small { color: #cfe3ee; }
+    .panel-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); gap: 8px; flex-wrap: wrap; }
+    .link-btn { background: none; border: none; padding: 6px 2px; color: var(--nile); text-decoration: underline; font-size: .88rem; }
+
+    .active-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 12px 0 0; }
+    .active-bar:empty { display: none; }
+    .tag-x {
+      display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 10px; border-radius: 999px;
+      background: var(--nile-soft); border: 1px solid transparent; color: var(--nile); font-size: .8rem; font-weight: 600;
     }
-    .theme-detail {
-      background: #faf8f5;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 0.84rem;
-    }
-    .theme-detail summary {
-      cursor: pointer;
-      font-weight: 700;
-      color: var(--text);
-      list-style: none;
-    }
-    .theme-detail summary::-webkit-details-marker {
-      display: none;
-    }
-    .theme-detail summary::before {
-      content: "▶ ";
-      font-size: 0.72rem;
-      color: var(--accent);
-    }
-    .theme-detail[open] summary::before {
-      content: "▼ ";
-    }
-    .theme-detail-body {
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px solid var(--border);
-      color: var(--muted);
-      line-height: 1.6;
-    }
-    .theme-detail-body p {
-      margin: 0 0 8px;
-    }
-    .theme-jump-btn {
-      background: var(--accent-soft);
-      border: 1px solid #f59e0b;
-      color: #78350f;
-      border-radius: 6px;
-      padding: 3px 8px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .theme-jump-btn:hover {
-      background: var(--accent);
-      color: #fff;
-    }
-    .controls {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      margin: 16px 0 20px;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 14px;
-      align-items: start;
-    }
-    .control-group label.group-label {
-      display: block;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-    .checkbox-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      max-height: 120px;
-      overflow-y: auto;
-      padding: 6px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: #faf8f5;
-    }
-    .checkbox-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 0.82rem;
-      background: #fff;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 3px 10px;
-      cursor: pointer;
-      user-select: none;
-      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-    }
-    .checkbox-item:hover {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-    }
-    .checkbox-item input[type="checkbox"] {
-      margin: 0;
-      cursor: pointer;
-    }
-    .checkbox-item.is-checked,
-    .checkbox-item:has(input[type="checkbox"]:checked) {
-      background: var(--selected-bg);
-      border-color: var(--selected-border);
-      color: var(--selected-text);
-      font-weight: 700;
-    }
-    select, input[type="search"] {
-      width: 100%;
-      padding: 8px 10px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.9rem;
-      background: #fff;
-      color: var(--text);
-    }
-    .status-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 14px;
-      font-size: 0.88rem;
-      color: var(--muted);
-    }
-    .status-actions {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-    .fav-only-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--text);
-      font-size: 0.82rem;
-      cursor: pointer;
-      user-select: none;
-    }
-    .fav-only-label.is-checked,
-    .fav-only-label:has(input[type="checkbox"]:checked) {
-      background: var(--heart-soft);
-      border-color: var(--heart-active);
-      color: var(--heart-active);
-      font-weight: 700;
-    }
-    .reset-btn {
-      background: #fff;
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 4px 10px;
-      border-radius: 6px;
-      font-size: 0.8rem;
-      cursor: pointer;
-    }
-    .reset-btn:hover {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-      gap: 16px;
-      padding-bottom: 48px;
-    }
+    .tag-x::after { content: "×"; font-size: 1rem; line-height: 1; }
+
+    .result-line { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 14px 0 12px; font-size: .88rem; color: var(--muted); flex-wrap: wrap; }
+    .banner { margin: 12px 0 0; padding: 10px 14px; border-radius: 10px; font-size: .85rem; background: var(--warn-soft); color: var(--warn); border: 1px solid var(--warn); }
+    .banner[hidden] { display: none; }
+    .banner button { margin-left: 6px; }
+
+    /* ---------- Cards ---------- */
+    .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); }
     .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+      display: flex; flex-direction: column; overflow: hidden;
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
     }
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
+    .card.is-read { opacity: .78; }
+    .thumb { position: relative; display: block; aspect-ratio: 16 / 9; background: #0a3550; }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .thumb .play {
+      position: absolute; inset: 0; margin: auto; width: 52px; height: 52px; border-radius: 50%;
+      display: grid; place-items: center; background: rgba(0, 0, 0, .55); color: #fff; font-size: 1.1rem; padding-left: 3px;
     }
-    .meta-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.78rem;
+    .card-body { padding: 14px 16px 12px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .pill { display: inline-flex; align-items: center; min-height: 22px; padding: 0 9px; border-radius: 999px; font-size: .72rem; font-weight: 700; background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
+    .pill.media[data-media="YouTube"] { background: var(--yt); color: #fff; border-color: var(--yt); }
+    .pill.media[data-media="TikTok"] { background: var(--tt); color: #fff; border-color: var(--tt); }
+    .pill.media[data-media="Blog"] { background: var(--nile-deep); color: #fff; border-color: var(--nile-deep); }
+    .pill.global { background: var(--gold-soft); color: var(--gold); border-color: var(--gold); }
+    .card-title { margin: 0; font-family: var(--serif); font-size: 1.12rem; line-height: 1.5; }
+    .places { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .78rem; color: var(--muted); }
+    .places span::before { content: "# "; color: var(--gold); font-weight: 700; }
+    .points { margin: 0; padding-left: 1.1em; font-size: .92rem; }
+    .points li { margin: 2px 0; }
+    .points li::marker { color: var(--gold); }
+    .action {
+      padding: 10px 12px; border-radius: 10px; font-size: .88rem;
+      background: var(--gold-soft); border-left: 4px solid var(--gold);
     }
-    .badge {
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-weight: 600;
-      background: var(--accent-soft);
-      color: var(--accent);
+    .action b { display: block; font-size: .72rem; letter-spacing: .08em; color: var(--gold); margin-bottom: 2px; }
+    .ts { font-size: .85rem; }
+    .ts summary { cursor: pointer; font-weight: 700; color: var(--nile); min-height: 32px; display: flex; align-items: center; }
+    .ts ol { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 2px; }
+    .ts a, .ts li > span.t { display: inline-block; min-width: 3.6em; font-variant-numeric: tabular-nums; font-weight: 700; margin-right: 6px; }
+    .aff { display: flex; gap: 8px; align-items: center; padding: 8px 10px; border: 1px dashed var(--line); border-radius: 10px; font-size: .82rem; }
+    .aff .pr { flex: none; font-size: .68rem; font-weight: 800; padding: 1px 6px; border-radius: 4px; background: var(--muted); color: var(--surface); }
+    .card-foot { margin-top: auto; padding: 10px 12px; display: flex; align-items: center; gap: 6px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+    .fresh { flex: 1 0 100%; font-size: .75rem; color: var(--muted); padding: 0 4px 2px; }
+    .fresh .vw { color: var(--muted); font-weight: 400; margin-left: 8px; }
+    .fresh .vw::before { content: "▶ "; font-size: .65rem; }
+    .fresh.fresh-new { color: var(--ok); font-weight: 700; }
+    .fresh.fresh-old { color: var(--warn); font-weight: 700; }
+    .act {
+      min-height: 40px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg);
+      font-size: .82rem; font-weight: 700; display: inline-flex; align-items: center; gap: 5px;
     }
-    .badge-lang {
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: #eff6ff;
-      color: #1d4ed8;
-      font-weight: 600;
-    }
-    .badge-views {
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--yt-bg);
-      color: var(--yt-text);
-      font-weight: 700;
-    }
-    .like-btn {
-      flex-shrink: 0;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--muted);
-      font-size: 0.85rem;
-      line-height: 1;
-      cursor: pointer;
-      transition: transform 0.12s ease, background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-    }
-    .like-btn:hover {
-      border-color: var(--heart-active);
-      color: var(--heart-active);
-      background: var(--heart-soft);
-      transform: scale(1.04);
-    }
-    .like-btn.is-liked {
-      border-color: var(--heart-active);
-      background: var(--heart-soft);
-      color: var(--heart-active);
-      font-weight: 700;
-    }
-    .like-icon {
-      font-size: 1.05rem;
-    }
-    .like-count {
-      font-variant-numeric: tabular-nums;
-    }
-    .card-title {
-      margin: 0;
-      font-size: 1.08rem;
-      line-height: 1.4;
-    }
-    .tags {
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-    .summary {
-      margin: 0;
-      font-size: 0.9rem;
-      white-space: pre-line;
-    }
-    .action-box {
-      background: #fffbeb;
-      border-left: 3px solid var(--accent);
-      padding: 8px 10px;
-      border-radius: 4px;
-      font-size: 0.85rem;
-    }
-    .action-label {
-      font-weight: 700;
-      color: var(--accent);
-      display: block;
-      margin-bottom: 2px;
-    }
-    .action-text {
-      white-space: pre-line;
-    }
-    .affiliate-box {
-      background: var(--pr-bg);
-      border: 1px solid var(--pr-border);
-      border-radius: 8px;
-      padding: 8px 10px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.8rem;
-    }
-    .affiliate-tag {
-      flex-shrink: 0;
-      font-size: 0.7rem;
-      font-weight: 700;
-      color: var(--pr-text);
-      background: #e2e8f0;
-      padding: 2px 6px;
-      border-radius: 4px;
-    }
-    .affiliate-link {
-      color: var(--accent);
-      font-weight: 700;
-      text-decoration: none;
-      line-height: 1.35;
-    }
-    .affiliate-link:hover {
-      text-decoration: underline;
-    }
-    .card-footer {
-      margin-top: auto;
-      padding-top: 8px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-    .card-footer a {
-      color: var(--accent);
-      font-weight: 700;
-      text-decoration: none;
-    }
-    .card-footer a:hover {
-      text-decoration: underline;
-    }
-    .empty {
-      grid-column: 1 / -1;
-      text-align: center;
-      padding: 40px 16px;
-      background: var(--surface);
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      color: var(--muted);
-    }
-    footer.site-footer {
-      background: #292524;
-      color: #e7e5e4;
-      padding: 28px 16px 40px;
-      font-size: 0.84rem;
-    }
-    .footer-inner {
-      max-width: 1120px;
-      margin: 0 auto;
-    }
-    .footer-details {
-      background: #1c1917;
-      border: 1px solid #44403c;
-      border-radius: 8px;
-      padding: 10px 14px;
-      margin-bottom: 10px;
-    }
-    .footer-details summary {
-      cursor: pointer;
-      font-weight: 700;
-      color: #fde68a;
-      list-style: none;
-    }
-    .footer-details summary::-webkit-details-marker {
-      display: none;
-    }
-    .footer-details summary::before {
-      content: "▶ ";
-      font-size: 0.75rem;
-    }
-    .footer-details[open] summary::before {
-      content: "▼ ";
-    }
-    .footer-details-body {
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid #44403c;
-      color: #d6d3d1;
-      line-height: 1.7;
-    }
-    .footer-details-body h3 {
-      margin: 12px 0 4px;
-      font-size: 0.9rem;
-      color: #fff;
-    }
-    .footer-details-body h3:first-child {
-      margin-top: 0;
-    }
-    .footer-details-body p {
-      margin: 0 0 8px;
-    }
-    .footer-copy {
-      margin-top: 16px;
-      color: #a8a29e;
-      font-size: 0.78rem;
-    }
+    .act.is-liked { color: var(--heart); border-color: var(--heart); }
+    .act.is-read { background: var(--ok-soft); color: var(--ok); border-color: var(--ok); }
+    .act.src { margin-left: auto; background: var(--nile-deep); color: #fff; border-color: var(--nile-deep); text-decoration: none; }
+    @media (prefers-color-scheme: dark) { .act.src { background: #2a6b8e; border-color: #2a6b8e; } }
+
+    .skeleton { pointer-events: none; }
+    .sk { background: linear-gradient(90deg, var(--line) 25%, color-mix(in srgb, var(--line) 50%, var(--surface)) 50%, var(--line) 75%); background-size: 200% 100%; animation: sh 1.3s linear infinite; border-radius: 8px; }
+    @keyframes sh { to { background-position: -200% 0; } }
+    .empty { grid-column: 1 / -1; text-align: center; padding: 40px 16px; color: var(--muted); background: var(--surface); border: 1px dashed var(--line); border-radius: var(--radius); }
+    .empty .btn { margin-top: 12px; background: var(--nile-deep); color: #fff; }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+    /* ---------- About & footer ---------- */
+    .about { margin-top: 34px; padding: 18px 20px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+    .about h2 { margin: 0 0 8px; font-family: var(--serif); font-size: 1.15rem; }
+    .about p, .about li { font-size: .9rem; color: var(--muted); }
+    .about ul { padding-left: 1.2em; }
+    .about strong { color: var(--ink); }
+    .site-footer { padding: 28px 0 48px; background: var(--bg-deep); border-top: 1px solid var(--line); }
+    .footer-details { margin-bottom: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+    .footer-details summary { cursor: pointer; padding: 12px 14px; font-weight: 700; font-size: .92rem; min-height: 44px; }
+    .footer-details-body { padding: 0 16px 14px; font-size: .86rem; color: var(--muted); }
+    .footer-details-body h3 { margin: 14px 0 2px; font-size: .88rem; color: var(--ink); }
+    .footer-details-body p { margin: 0; }
+    .footer-copy { margin: 18px 0 0; text-align: center; font-size: .75rem; color: var(--muted); }
+    code { background: var(--bg); padding: 1px 5px; border-radius: 4px; }
   </style>
 </head>
 <body>
-  <header>
-    <div class="container">
-      <h1>みんなのリアルエジプト旅 ｜ 行く前に絶対確認すべき現地リスク・対策まとめ</h1>
-      <p>YouTube・note・4travel・ブログ・TikTokから抽出した旅行前の実践知識</p>
+  <header class="hero">
+    <div class="wrap">
+      <p class="eyebrow">EGYPT PRE-TRIP ARCHIVE</p>
+      <h1>
+        <span class="t1">みんなのリアルエジプト旅</span>
+        <span class="t2"><span class="sep"> ｜ </span>行く前に絶対確認すべき現地リスク・対策まとめ</span>
+      </h1>
+      <p class="lead">YouTube・TikTok・note・4travel・ブログの体験談から、出発前に知っておきたいことだけを抜き出して整理しました。日本語の3行要約と「出発前にやること」付きです。</p>
+      <div class="hero-cta">
+        <a class="btn btn-gold" href="#steps">出発前の6ステップを見る</a>
+        <a class="btn btn-ghost" href="#library">記事・動画を探す</a>
+      </div>
+      <ul class="hero-stats" id="heroStats" aria-label="掲載数">
+        <li><strong id="statTotal">–</strong>件の体験談</li>
+        <li><strong id="statRegions">–</strong>エリア</li>
+        <li><strong id="statGlobal">–</strong>件は海外発信</li>
+      </ul>
     </div>
+    <svg class="hero-art" viewBox="0 0 1200 96" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 96V70c80-10 150-10 230 0l90-46 90 46c110-14 200-14 310 0l80-58 100 58c120-14 210-12 300 0V96z" fill="rgba(240,195,100,.28)"/>
+      <path d="M0 96V82c120-12 240-10 360 0l70-34 70 34c170-14 300-10 420 0 100-8 190-6 280 4V96z" fill="rgba(245,239,226,.45)"/>
+      <path d="M0 96V90c200-10 420-8 640 0 200 6 380 2 560-6V96z" class="hero-ground" fill="#f5efe2"/>
+    </svg>
   </header>
 
-  <main class="container">
+  <main class="wrap">
     <div class="pr-notice" role="note">
       ※本ページにはアフィリエイト広告（PR）が含まれます。地域やテーマに関連する現地ツアー・通信手段（eSIM）の案内リンクを自動表示しています。
     </div>
 
-    <section class="site-guide" aria-label="当アーカイブについて">
-      <h2>このサイトの使い方・編集方針</h2>
+    <section id="steps" aria-labelledby="stepsTitle">
+      <div class="section-head">
+        <h2 id="stepsTitle">出発前の6ステップ</h2>
+        <p>上から順に読むと、準備の抜け漏れが減ります。気になるステップをタップすると、該当する記事・動画に絞り込めます。</p>
+      </div>
+      <ol class="steps" id="stepsList"></ol>
+    </section>
+
+    <section id="library" class="library" aria-labelledby="libTitle">
+      <div class="section-head">
+        <h2 id="libTitle">体験談ライブラリ</h2>
+        <p>エリア・テーマ・メディアを組み合わせて絞り込めます。「読んだ」を押すと、この端末にだけ記録されます。</p>
+      </div>
+
+      <div class="toolbar">
+        <div class="toolbar-row">
+          <label class="search">
+            <span class="visually-hidden">キーワード検索</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="searchInput" type="search" placeholder="例: ビザ、ピラミッド、詐欺、eSIM" autocomplete="off" />
+          </label>
+          <button class="tool-btn" id="filterToggle" type="button" aria-expanded="false" aria-controls="filterPanel">絞り込み<span class="count" id="filterCount">0</span></button>
+          <select class="sort-select" id="sortSelect" aria-label="並び替え">
+            <option value="default">シート順</option>
+            <option value="date_desc">公開日が新しい順</option>
+            <option value="views_desc">再生回数が多い順</option>
+            <option value="likes_desc">いいね数が多い順</option>
+          </select>
+        </div>
+
+        <div class="filter-panel" id="filterPanel" hidden>
+          <div class="fgroup"><h3>エリア</h3><div class="chips" id="regionChips"></div></div>
+          <div class="fgroup"><h3>テーマ</h3><div class="chips" id="themeChips"></div></div>
+          <div class="fgroup"><h3>メディア</h3><div class="chips" id="mediaChips"></div></div>
+          <div class="fgroup"><h3>発信元の言語</h3><div class="chips" id="langChips"></div></div>
+          <div class="fgroup"><h3>自分の記録</h3>
+            <div class="chips">
+              <button type="button" class="chip" id="favOnlyChip" aria-pressed="false">♥ いいねのみ <small id="favCountText">0</small></button>
+              <button type="button" class="chip" id="unreadChip" aria-pressed="false">未読のみ</button>
+            </div>
+          </div>
+          <div class="fgroup mobile-sort"><h3>並び替え</h3>
+            <select class="sort-select" id="sortSelectMobile" style="max-width:none;width:100%" aria-label="並び替え">
+              <option value="default">シート順</option>
+              <option value="date_desc">公開日が新しい順</option>
+              <option value="views_desc">再生回数が多い順</option>
+              <option value="likes_desc">いいね数が多い順</option>
+            </select>
+          </div>
+          <div class="panel-foot">
+            <button type="button" class="link-btn" id="resetBtn">条件をすべてリセット</button>
+            <button type="button" class="btn btn-gold" id="closePanelBtn" style="min-height:40px">結果を見る</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="active-bar" id="activeBar" aria-live="polite"></div>
+      <div class="banner" id="banner" hidden></div>
+
+      <div class="result-line">
+        <span id="countText">読み込み中...</span>
+        <span id="updatedText"></span>
+      </div>
+
+      <div id="cardsGrid" class="grid" aria-live="polite" aria-busy="true"></div>
+    </section>
+
+    <section class="about" aria-labelledby="aboutTitle">
+      <h2 id="aboutTitle">このサイトの使い方・編集方針</h2>
       <p>
         当サイト「みんなのリアルエジプト旅 ｜ 行く前に絶対確認すべき現地リスク・対策まとめ」は、エジプト旅行を計画する方が「現地でどこに注意し、出発前に何を備えるべきか」を短時間で把握できるよう、旅行者の体験談（YouTube・note・4travel・ブログ・TikTok等）をもとに要点を整理した事前準備アーカイブです。
       </p>
-      <ul class="site-guide-points">
+      <ul>
         <li><strong>一次情報の要点化：</strong>誇張や断片的な噂に惑わされず、複数の体験談で繰り返し語られる注意点や「出発前のアクション」を抽出しています。</li>
-        <li><strong>地域・テーマ別の横断検索：</strong>ギザ・カイロ、ルクソール・アスワン、砂漠などの地域や、詐欺・安全・移動・通信・準備などのテーマで絞り込めます。</li>
+        <li><strong>地域・テーマ別の横断検索：</strong>ギザ・カイロ、ルクソール・アスワン、砂漠などのエリアや、詐欺・安全・移動・通信・準備などのテーマで絞り込めます。</li>
+        <li><strong>情報の鮮度：</strong>各カードに公開日を表示し、公開から時間が経っているものには注意を付けています。入場料や為替、ビザ要件は変わりやすいため、必ず公式情報もご確認ください。</li>
         <li><strong>外部サービス（PR）の扱い：</strong>個人手配の難易度が高い遺跡巡り・砂漠ツアーや、空港到着後すぐ使える通信手段（eSIM）については、比較検討の参考として関連リンク（PR）を併記しています。</li>
       </ul>
     </section>
-
-    <section class="theme-guides" aria-label="テーマ別・エリア別の事前確認ガイド">
-      <div class="theme-guides-header">
-        <h2>出発前に押さえたいテーマ・エリア別リスクと対策</h2>
-        <span>クリックで要点を開閉・該当カードへ絞り込み</span>
-      </div>
-      <div class="theme-guide-grid">
-        <details class="theme-detail">
-          <summary>ギザ・カイロ：客引き・料金交渉・移動リスク</summary>
-          <div class="theme-detail-body">
-            <p>
-              ピラミッド周辺や観光地では、善意を装った案内やラクダ・馬車、タクシーの料金トラブルが起きやすい傾向があります。事前に相場や移動手段を把握し、不安な区間は事前予約ツアーや配車アプリ・送迎を活用するのが現実的です。
-            </p>
-            <button type="button" class="theme-jump-btn" data-filter-region="カイロ" data-filter-theme="詐欺">カイロ・詐欺関連を表示</button>
-          </div>
-        </details>
-
-        <details class="theme-detail">
-          <summary>ルクソール・アスワン：長距離移動と遺跡巡りの段取り</summary>
-          <div class="theme-detail-body">
-            <p>
-              上エジプトエリアは王家の谷やカルナック神殿、アブ・シンベル神殿など見どころが広域に分散しています。移動時間・暑さ対策・開館時間を踏まえ、個人手配と現地ツアーのどちらが旅程に合うか比較しておくことが重要です。
-            </p>
-            <button type="button" class="theme-jump-btn" data-filter-region="ルクソール" data-filter-theme="観光">ルクソール・観光関連を表示</button>
-          </div>
-        </details>
-
-        <details class="theme-detail">
-          <summary>白砂漠・黒砂漠：防寒・通信・催行条件の確認</summary>
-          <div class="theme-detail-body">
-            <p>
-              砂漠エリアは昼夜の寒暖差が大きく、電波状況も限られます。宿泊形態（キャンプ泊・ロッジ等）や防寒着、必携の持ち物、催行会社の安全管理や集合条件を事前に確認しておくと安心です。
-            </p>
-            <button type="button" class="theme-jump-btn" data-filter-region="砂漠" data-filter-theme="準備">砂漠・準備関連を表示</button>
-          </div>
-        </details>
-
-        <details class="theme-detail">
-          <summary>通信・eSIM・ビザ・持ち物：渡航直前の必須チェック</summary>
-          <div class="theme-detail-body">
-            <p>
-              到着直後の地図検索・配車手配・連絡手段として通信環境の確保は欠かせません。あわせて入国ビザの手続き方法、現金（少額紙幣）や衛生・寒暖差対策グッズなど、出発前に済ませるべき項目をまとめて確認できます。
-            </p>
-            <button type="button" class="theme-jump-btn" data-filter-theme="通信">通信・eSIM関連を表示</button>
-          </div>
-        </details>
-      </div>
-    </section>
-
-    <section class="controls" aria-label="絞り込みと並び替え">
-      <div class="control-group">
-        <label class="group-label">地域（複数選択可）</label>
-        <div id="regionFilterGroup" class="checkbox-group"></div>
-      </div>
-      <div class="control-group">
-        <label class="group-label">テーマ（複数選択可）</label>
-        <div id="themeFilterGroup" class="checkbox-group"></div>
-      </div>
-      <div class="control-group">
-        <label class="group-label">メディア（複数選択可）</label>
-        <div id="mediaFilterGroup" class="checkbox-group"></div>
-      </div>
-      <div class="control-group">
-        <label class="group-label">言語グループ（複数選択可）</label>
-        <div id="langFilterGroup" class="checkbox-group">
-          <label class="checkbox-item" for="lang_0">
-            <input type="checkbox" id="lang_0" value="日本語" />
-            <span>日本語</span>
-          </label>
-          <label class="checkbox-item" for="lang_1">
-            <input type="checkbox" id="lang_1" value="日本語以外" />
-            <span>日本語以外</span>
-          </label>
-        </div>
-      </div>
-      <div class="control-group">
-        <label class="group-label" for="sortSelect">並び替え</label>
-        <select id="sortSelect">
-          <option value="default">シート順（新着・追加順）</option>
-          <option value="views_desc">再生回数が多い順</option>
-          <option value="likes_desc">いいね数が多い順</option>
-        </select>
-      </div>
-      <div class="control-group">
-        <label class="group-label" for="searchInput">キーワード検索</label>
-        <input id="searchInput" type="search" placeholder="例: ピラミッド、ビザ、詐欺" />
-      </div>
-    </section>
-
-    <div class="status-bar">
-      <span id="countText">読み込み中...</span>
-      <div class="status-actions">
-        <label class="fav-only-label" for="favOnlyCheckbox">
-          <input type="checkbox" id="favOnlyCheckbox" />
-          <span>♥ いいねのみ表示（<span id="favCountText">0</span>）</span>
-        </label>
-        <button id="resetBtn" class="reset-btn" type="button">条件をリセット</button>
-      </div>
-    </div>
-
-    <section id="cardsGrid" class="grid"></section>
   </main>
 
   <footer class="site-footer">
-    <div class="footer-inner">
+    <div class="wrap">
       <details class="footer-details" id="about-operator">
         <summary>運営者情報・お問い合わせ</summary>
         <div class="footer-details-body">
@@ -677,7 +430,7 @@
 
           <h3>2. Cookie（クッキー）およびローカルストレージの利用</h3>
           <p>
-            当サイトでは、利用者の利便性向上（お気に入り・いいね状態の保持）のためにブラウザの localStorage を使用しています。また、提携するアフィリエイトサービスプロバイダ（ASP）および広告主は、成果計測のために Cookie や識別子を使用する場合があります。利用者はブラウザの設定により Cookie の受け入れを拒否することが可能です。
+            当サイトでは、利用者の利便性向上（お気に入り・いいね・既読状態の保持、表示の高速化のためのデータ一時保存）のためにブラウザの localStorage を使用しています。また、提携するアフィリエイトサービスプロバイダ（ASP）および広告主は、成果計測のために Cookie や識別子を使用する場合があります。利用者はブラウザの設定により Cookie の受け入れを拒否することが可能です。
           </p>
 
           <h3>3. 個人情報の取り扱い</h3>
@@ -709,6 +462,19 @@
   <script>
     const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxs0B5sdsXgkvbiIVuWOUE4ArvXhPXQVsJPhTxq4lM8AzpMlkgiRAfFijeoCpmXqXy_Nw/exec';
     const FAVORITES_STORAGE_KEY = 'egypt_travel_guide_likes_v1';
+    const READ_STORAGE_KEY = 'egypt_travel_guide_read_v1';
+    const CACHE_KEY = 'egypt_travel_guide_cache_v1';
+    const FETCH_TIMEOUT_MS = 20000;
+
+    /* ---------------- 出発前ステップ（テーマ名のキーワードで該当記事を判定） ---------------- */
+    const STEPS = [
+      { id: 's1', title: 'まず知っておく', desc: '治安・詐欺・客引きの実態と、基本のトラブル対策', keys: ['治安', '詐欺', 'トラブル', '安全'] },
+      { id: 's2', title: 'お金と手続き', desc: 'ビザ・両替・カード・チップ・物価の目安', keys: ['お金', '物価', 'チップ', 'ビザ', '両替', '入国'] },
+      { id: 's3', title: '移動と宿', desc: '空港からの足、配車アプリ、国内移動、ホテル選び', keys: ['移動', '交通', 'ホテル', '宿', '空港'] },
+      { id: 's4', title: '見どころを知る', desc: '遺跡・歴史・モデルコース。行く前に背景を知る', keys: ['観光', 'モデルコース', '遺跡', '建築', '歴史', '神話'] },
+      { id: 's5', title: '食と文化', desc: 'ローカルフード、宗教マナー、現地の暮らし', keys: ['グルメ', '食文化', '文化', 'マナー', '食'] },
+      { id: 's6', title: '持ち物と通信', desc: 'eSIM、服装、防寒・暑さ対策、必携グッズ', keys: ['持ち物', '準備', '通信', 'eSIM', 'SIM', '服装'] }
+    ];
 
     const AFFILIATE_LINKS = {
       tour_cairo: {
@@ -739,37 +505,14 @@
       }
     };
 
+    // 上から順に最初に当てはまったものを使用。地域に特化したルールを汎用ルールより先に置いている。
     const AFFILIATE_RULES = [
-      {
-        match: (regions, themes) =>
-          hasAny(themes, ['通信', 'ネット', 'スマホ', '空港', '持ち物', '準備', 'ビザ']),
-        target: 'esim_egypt'
-      },
-      {
-        match: (regions, themes) =>
-          hasAny(regions, ['砂漠', '白砂漠', '黒砂漠']),
-        target: 'tour_desert'
-      },
-      {
-        match: (regions, themes) =>
-          hasAny(themes, ['観光', '移動', '予約', 'チケット', '詐欺', '安全', 'トラブル']),
-        target: 'tour_general'
-      },
-      {
-        match: (regions, themes) =>
-          hasAny(regions, ['ギザ', 'カイロ']) && hasAny(themes, ['観光', '移動', '詐欺', '安全', 'トラブル']),
-        target: 'tour_cairo'
-      },
-      {
-        match: (regions, themes) =>
-          hasAny(regions, ['ルクソール', 'アスワン']),
-        target: 'tour_luxor'
-      },
-      {
-        match: (regions, themes) =>
-          hasAny(regions, ['ギザ', 'カイロ', 'ルクソール', 'アスワン', 'エジプト']) || themes.length > 0,
-        target: 'tour_general'
-      }
+      { match: (regions, themes) => hasAny(themes, ['通信', 'ネット', 'スマホ', '空港', '持ち物', '準備', 'ビザ']), target: 'esim_egypt' },
+      { match: (regions, themes) => hasAny(regions, ['砂漠', '白砂漠', '黒砂漠']), target: 'tour_desert' },
+      { match: (regions, themes) => hasAny(regions, ['ルクソール', 'アスワン']), target: 'tour_luxor' },
+      { match: (regions, themes) => hasAny(regions, ['ギザ', 'カイロ']) && hasAny(themes, ['観光', '移動', '詐欺', '安全', 'トラブル']), target: 'tour_cairo' },
+      { match: (regions, themes) => hasAny(themes, ['観光', '移動', '予約', 'チケット', '詐欺', '安全', 'トラブル']), target: 'tour_general' },
+      { match: (regions, themes) => hasAny(regions, ['ギザ', 'カイロ', 'ルクソール', 'アスワン', 'エジプト']) || themes.length > 0, target: 'tour_general' }
     ];
 
     const REGION_EXPANSION_GROUPS = [
@@ -780,640 +523,673 @@
       ['アレクサンドリア', '地中海', 'エル・アラメイン', 'マルサ・マトルーフ']
     ];
 
-    let allItems = [];
-    let likedIds = loadFavorites();
+    /* ---------------- 状態 ---------------- */
+    let allItems = [];      // 表示対象（前処理済み）
+    let rawLoadedAt = 0;
+    let likedIds = loadSet(FAVORITES_STORAGE_KEY);
+    let readIds = loadSet(READ_STORAGE_KEY);
+    const state = {
+      q: '', regions: new Set(), themes: new Set(), media: new Set(), langs: new Set(),
+      step: '', favOnly: false, unreadOnly: false, sort: 'default'
+    };
 
+    /* ---------------- 汎用ヘルパー（既存ロジックを踏襲） ---------------- */
     function hasAny(targetList, keywords) {
-      return targetList.some(val =>
-        keywords.some(kw => val.includes(kw))
-      );
+      return targetList.some(val => keywords.some(kw => val.includes(kw)));
     }
-
+    function loadSet(key) {
+      try {
+        const raw = localStorage.getItem(key);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return new Set(Array.isArray(parsed) ? parsed : []);
+      } catch (e) { return new Set(); }
+    }
+    function saveSet(key, set) {
+      try { localStorage.setItem(key, JSON.stringify(Array.from(set))); }
+      catch (e) { console.error('Failed to save', key, e); }
+    }
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function safeUrl(u) {
+      const s = String(u || '').trim();
+      return /^https?:\/\//i.test(s) ? s : '';
+    }
     function normalizeForRegionMatch(str) {
-      return String(str || '')
-        .toLowerCase()
-        .replace(/[・\s \-‐‑–—]/g, '');
+      return String(str || '').toLowerCase().replace(/[・\s \-‐‑–—]/g, '');
     }
-
-    function buildRegionKeywords(selectedRegion) {
-      const keywords = new Set();
-      const raw = String(selectedRegion || '').trim();
-      if (!raw) return [];
-
-      keywords.add(raw);
-
-      const stripped = raw.replace(/[（()）]/g, ' ');
-      stripped.split(/[・、,/／\s ]+/).forEach(part => {
-        const p = part.trim();
-        if (p.length >= 2) keywords.add(p);
-      });
-
-      const isBroadGroupLabel = raw.includes('（') || raw.includes('(') || raw.includes('・');
-      if (isBroadGroupLabel) {
-        const normSelected = normalizeForRegionMatch(raw);
-        REGION_EXPANSION_GROUPS.forEach(group => {
-          const hitGroup = group.some(member => normSelected.includes(normalizeForRegionMatch(member)));
-          if (hitGroup) {
-            group.forEach(member => keywords.add(member));
-          }
-        });
-      }
-
-      return Array.from(keywords).map(normalizeForRegionMatch).filter(Boolean);
-    }
-
-    function matchesSelectedRegions(item, selectedRegions) {
-      if (selectedRegions.length === 0) return true;
-
-      const regionSearchTarget = normalizeForRegionMatch([
-        pickField(item, ['Regions', 'regions']),
-        getCleanTitle(item),
-        getCleanSummary(item),
-        pickField(item, ['Mentioned_Places', 'mentioned_places']),
-        pickField(item, ['Sub_Topics', 'sub_topics'])
-      ].join(' '));
-
-      return selectedRegions.some(selectedRegion => {
-        const keywords = buildRegionKeywords(selectedRegion);
-        return keywords.some(kw => regionSearchTarget.includes(kw));
-      });
-    }
-
     function normalizeNewlines(value) {
       if (value == null) return '';
-      if (Array.isArray(value)) {
-        return value.map(v => normalizeNewlines(v)).filter(Boolean).join('\n');
-      }
-      if (typeof value === 'object') {
-        return JSON.stringify(value);
-      }
-      return String(value)
-        .replace(/\\r\\n/g, '\n')
-        .replace(/\\n/g, '\n')
-        .replace(/¥n/g, '\n')
-        .replace(/\r\n/g, '\n');
+      if (Array.isArray(value)) return value.map(v => normalizeNewlines(v)).filter(Boolean).join('\n');
+      if (typeof value === 'object') return JSON.stringify(value);
+      return String(value).replace(/\\r\\n/g, '\n').replace(/\\n/g, '\n').replace(/¥n/g, '\n').replace(/\r\n/g, '\n');
     }
-
     function decodeJsonStringEscapes(str) {
       return String(str || '')
-        .replace(/\\"/g, '"')
-        .replace(/\\r\\n/g, '\n')
-        .replace(/\\n/g, '\n')
-        .replace(/¥n/g, '\n')
-        .replace(/\\\\/g, '\\');
+        .replace(/\\"/g, '"').replace(/\\r\\n/g, '\n').replace(/\\n/g, '\n').replace(/¥n/g, '\n').replace(/\\\\/g, '\\');
     }
-
     function extractSafeField(rawValue, fieldNames = [], fallbackText = '') {
       const normalized = normalizeNewlines(rawValue).trim();
       if (!normalized) return normalizeNewlines(fallbackText).trim();
-
       const looksLikeJson =
         (normalized.startsWith('{') && normalized.endsWith('}')) ||
         (normalized.startsWith('[') && normalized.endsWith(']')) ||
-        normalized.includes('"summary_3lines"') ||
-        normalized.includes('"catch_title"') ||
-        normalized.includes('"pre_trip_action"');
-
+        normalized.includes('"summary_3lines"') || normalized.includes('"catch_title"') || normalized.includes('"pre_trip_action"');
       if (looksLikeJson) {
         try {
           const parsed = JSON.parse(normalized);
           if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
             for (const key of fieldNames) {
-              if (parsed[key] != null && String(parsed[key]).trim() !== '') {
-                return normalizeNewlines(parsed[key]).trim();
-              }
+              if (parsed[key] != null && String(parsed[key]).trim() !== '') return normalizeNewlines(parsed[key]).trim();
             }
           }
         } catch (_err) {
           for (const key of fieldNames) {
-            const match = normalized.match(
-              new RegExp('"' + key + '"\\s*:\\s*"((?:\\\\.|[^"\\\\])*)"', 'i')
-            );
-            if (match && match[1] !== undefined) {
-              return decodeJsonStringEscapes(match[1]).trim();
-            }
+            const match = normalized.match(new RegExp('"' + key + '"\\s*:\\s*"((?:\\\\.|[^"\\\\])*)"', 'i'));
+            if (match && match[1] !== undefined) return decodeJsonStringEscapes(match[1]).trim();
           }
           return normalizeNewlines(fallbackText).trim();
         }
       }
-
       return normalized;
     }
-
     function parseEmbeddedJson(item) {
-      const candidates = [
-        item.json,
-        item.JSON,
-        item.data_json,
-        item.payload,
-        item.Raw_JSON,
-        item.raw_json,
-        item.Summary_3lines,
-        item.summary_3lines,
-        item.Catch_Title,
-        item.catch_title
-      ];
+      const candidates = [item.json, item.JSON, item.data_json, item.payload, item.Raw_JSON, item.raw_json,
+        item.Summary_3lines, item.summary_3lines, item.Catch_Title, item.catch_title];
       for (const c of candidates) {
         if (c && typeof c === 'object' && !Array.isArray(c)) return c;
         if (typeof c === 'string') {
-          const trimmed = c.trim();
-          if (trimmed.startsWith('{') && trimmed.endsWith('}')) {
-            try {
-              const obj = JSON.parse(trimmed);
-              if (obj && typeof obj === 'object') return obj;
-            } catch (_e) {}
+          const t = c.trim();
+          if (t.startsWith('{') && t.endsWith('}')) {
+            try { const obj = JSON.parse(t); if (obj && typeof obj === 'object') return obj; } catch (_e) {}
           }
         }
       }
       return null;
     }
-
     function pickField(item, keys) {
       for (let i = 0; i < keys.length; i++) {
-        const k = keys[i];
-        if (item[k] !== undefined && item[k] !== null && String(item[k]).trim() !== '') {
-          return item[k];
-        }
+        const v = item[keys[i]];
+        if (v !== undefined && v !== null && String(v).trim() !== '') return v;
       }
       return '';
     }
-
-    function getCleanTitle(item) {
-      const parsedJson = parseEmbeddedJson(item);
-      const raw = pickField(item, ['Catch_Title', 'catch_title', 'Title', 'title']);
-      const fallback = (parsedJson && (parsedJson.catch_title || parsedJson.title)) || pickField(item, ['URL', 'url']) || '無題';
-      return extractSafeField(raw, ['catch_title', 'title'], fallback);
+    function splitCsv(val) {
+      if (!val) return [];
+      if (Array.isArray(val)) return val.map(v => String(v || '').trim()).filter(Boolean);
+      return String(val).split(/[,、/／]/).map(s => s.trim()).filter(Boolean);
     }
-
-    function getCleanSummary(item) {
-      const parsedJson = parseEmbeddedJson(item);
-      const raw = pickField(item, ['Summary_3lines', 'summary_3lines', 'Summary', 'summary']);
-      const fallback = (parsedJson && (parsedJson.summary_3lines || parsedJson.summary)) || '';
-      return extractSafeField(raw, ['summary_3lines', 'summary'], fallback);
-    }
-
-    function getCleanAction(item) {
-      const parsedJson = parseEmbeddedJson(item);
-      const raw = pickField(item, ['Pre_Trip_Action', 'pre_trip_action']);
-      const fallback = (parsedJson && parsedJson.pre_trip_action) || '';
-      return extractSafeField(raw, ['pre_trip_action'], fallback);
-    }
-
-    function resolveAffiliateLink(item) {
-      const customUrl = String(pickField(item, ['Affiliate_URL', 'affiliate_url']) || '').trim();
-      if (customUrl) {
-        const customLabel = String(pickField(item, ['Affiliate_Label', 'affiliate_label']) || '').trim()
-          || '関連する旅行サービスを見る →';
-        return {
-          badge: 'PR',
-          label: customLabel,
-          url: customUrl
-        };
-      }
-
-      const regions = splitCsv(pickField(item, ['Regions', 'regions']));
-      const themes = splitCsv(pickField(item, ['Knowledge_Themes', 'knowledge_themes']));
-
-      for (let i = 0; i < AFFILIATE_RULES.length; i++) {
-        const rule = AFFILIATE_RULES[i];
-        if (rule.match(regions, themes)) {
-          const link = AFFILIATE_LINKS[rule.target];
-          if (link && link.url && !link.url.includes('REPLACE_AFFILIATE_URL_')) {
-            return link;
-          }
-        }
-      }
-      return null;
-    }
-
-    function loadFavorites() {
-      try {
-        const raw = localStorage.getItem(FAVORITES_STORAGE_KEY);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return new Set(Array.isArray(parsed) ? parsed : []);
-      } catch (e) {
-        return new Set();
-      }
-    }
-
-    function saveFavorites() {
-      try {
-        localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(Array.from(likedIds)));
-      } catch (e) {
-        console.error('Failed to save favorites:', e);
-      }
-    }
-
-    function getItemKey(item, fallbackIdx) {
-      const explicitKey = String(pickField(item, ['item_key', 'Item_Key']) || '').trim();
-      if (explicitKey) return explicitKey;
-      const url = String(pickField(item, ['URL', 'url']) || '').trim();
-      if (url) return url;
-      const title = getCleanTitle(item).trim();
-      return title ? `${title}__${fallbackIdx}` : `item_${fallbackIdx}`;
-    }
-
-    function getSharedLikeCount(item) {
-      const raw = pickField(item, ['like_count', 'Like_Count', 'likeCount']);
-      const num = Number(raw);
-      return isNaN(num) ? 0 : Math.max(0, Math.floor(num));
-    }
-
-    function isExcludedItem(item) {
-      const status = String(pickField(item, ['Status', 'status']) || '').trim();
-      return status === '除外';
-    }
-
-    function updateFavCounter() {
-      const el = document.getElementById('favCountText');
-      if (el) el.textContent = String(likedIds.size);
-    }
-
     function formatDateOnly(raw) {
       if (raw === undefined || raw === null) return '';
       const str = String(raw).trim();
       if (!str) return '';
-
-      const isoMatch = str.match(/^(\d{4}-\d{2}-\d{2})/);
-      if (isoMatch) {
-        return isoMatch[1];
-      }
-
+      const iso = str.match(/^(\d{4}-\d{2}-\d{2})/);
+      if (iso) return iso[1];
       const d = new Date(str);
       if (!isNaN(d.getTime())) {
-        const yyyy = d.getFullYear();
-        const mm = String(d.getMonth() + 1).padStart(2, '0');
-        const dd = String(d.getDate()).padStart(2, '0');
-        return `${yyyy}-${mm}-${dd}`;
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
       }
-
       return str;
     }
-
-    function formatViewCount(raw) {
-      if (raw === undefined || raw === null || raw === '') return '';
-      const num = Number(String(raw).replace(/,/g, ''));
-      if (isNaN(num) || num <= 0) return '';
-      if (num >= 10000) {
-        return (num / 10000).toFixed(1).replace(/\.0$/, '') + '万回再生';
-      }
-      return num.toLocaleString('ja-JP') + '回再生';
+    function formatViewCount(n) {
+      if (!n || n <= 0) return '';
+      if (n >= 10000) return (n / 10000).toFixed(1).replace(/\.0$/, '') + '万回再生';
+      return n.toLocaleString('ja-JP') + '回再生';
+    }
+    function toNum(raw) {
+      const n = Number(String(raw ?? '').replace(/,/g, ''));
+      return isNaN(n) ? 0 : n;
     }
 
-    function getNumericViewCount(item) {
-      const raw = pickField(item, ['view_count', 'View_Count', 'viewCount']);
-      const num = Number(String(raw || '').replace(/,/g, ''));
-      return isNaN(num) ? 0 : num;
+    function cleanTitle(item) {
+      const pj = parseEmbeddedJson(item);
+      const raw = pickField(item, ['Catch_Title', 'catch_title', 'Title', 'title']);
+      const fb = (pj && (pj.catch_title || pj.title)) || pickField(item, ['URL', 'url']) || '無題';
+      return extractSafeField(raw, ['catch_title', 'title'], fb);
     }
-
-    function splitCsv(val) {
-      if (!val) return [];
-      if (Array.isArray(val)) {
-        return val.map(v => String(v || '').trim()).filter(Boolean);
-      }
-      return String(val)
-        .split(/[,、/／]/)
-        .map(s => s.trim())
-        .filter(Boolean);
+    function cleanSummary(item) {
+      const pj = parseEmbeddedJson(item);
+      const raw = pickField(item, ['Summary_3lines', 'summary_3lines', 'Summary', 'summary']);
+      const fb = (pj && (pj.summary_3lines || pj.summary)) || '';
+      return extractSafeField(raw, ['summary_3lines', 'summary'], fb);
     }
-
-    function getLanguageGroup(item) {
-      const direct = String(
-        pickField(item, ['Language_Group', 'language_group', 'lang_group', 'langGroup']) || ''
-      ).trim();
+    function cleanAction(item) {
+      const pj = parseEmbeddedJson(item);
+      const raw = pickField(item, ['Pre_Trip_Action', 'pre_trip_action']);
+      const fb = (pj && pj.pre_trip_action) || '';
+      return extractSafeField(raw, ['pre_trip_action'], fb);
+    }
+    function languageGroup(item) {
+      const direct = String(pickField(item, ['Language_Group', 'language_group', 'lang_group', 'langGroup']) || '').trim();
       if (direct) return direct;
-
-      const parsedJson = parseEmbeddedJson(item);
-      if (parsedJson && parsedJson.language_group != null && String(parsedJson.language_group).trim() !== '') {
-        return String(parsedJson.language_group).trim();
-      }
-
-      const rawJsonText = String(
-        pickField(item, ['Raw_JSON', 'raw_json', 'json', 'JSON', 'data_json', 'payload']) || ''
-      ).trim();
+      const pj = parseEmbeddedJson(item);
+      if (pj && pj.language_group != null && String(pj.language_group).trim() !== '') return String(pj.language_group).trim();
+      const rawJsonText = String(pickField(item, ['Raw_JSON', 'raw_json', 'json', 'JSON', 'data_json', 'payload']) || '').trim();
       if (rawJsonText) {
         try {
           const obj = JSON.parse(rawJsonText);
-          if (obj && typeof obj === 'object' && obj.language_group != null && String(obj.language_group).trim() !== '') {
-            return String(obj.language_group).trim();
-          }
+          if (obj && obj.language_group != null && String(obj.language_group).trim() !== '') return String(obj.language_group).trim();
         } catch (_e) {
           const m = rawJsonText.match(/"language_group"\s*:\s*"([^"]+)"/i);
           if (m && m[1]) return String(m[1]).trim();
         }
       }
-
       return '日本語';
     }
+    function isGlobalLang(lang) { return lang !== '' && lang !== '日本語'; }
 
-    function getCheckedValues(containerId) {
-      const container = document.getElementById(containerId);
-      if (!container) return [];
-      return Array.from(container.querySelectorAll('input[type="checkbox"]:checked'))
-        .map(cb => String(cb.value || '').trim())
-        .filter(Boolean);
+    function statusOf(item) { return String(pickField(item, ['Status', 'status']) || '').trim(); }
+    function isVisibleItem(item) {
+      const s = statusOf(item);
+      return s !== '除外' && s !== '未処理' && s !== 'エラー';
     }
 
-    function syncCheckboxVisualStates() {
-      document.querySelectorAll('.checkbox-item').forEach(label => {
-        const input = label.querySelector('input[type="checkbox"]');
-        if (input) {
-          label.classList.toggle('is-checked', input.checked);
-        }
-      });
-      const favLabel = document.querySelector('.fav-only-label');
-      const favCb = document.getElementById('favOnlyCheckbox');
-      if (favLabel && favCb) {
-        favLabel.classList.toggle('is-checked', favCb.checked);
+    /* ---------------- タイムスタンプ / YouTube ---------------- */
+    function parseTimestamps(item) {
+      let raw = pickField(item, ['Timestamps', 'timestamps']);
+      let arr = [];
+      if (Array.isArray(raw)) arr = raw;
+      else if (typeof raw === 'string' && raw.trim()) {
+        const t = normalizeNewlines(raw).trim();
+        if (t.startsWith('[')) { try { const a = JSON.parse(t); if (Array.isArray(a)) arr = a; } catch (_e) {} }
+        if (!arr.length) arr = t.split(/\n+/);
       }
-    }
-
-    function populateDynamicFilters(items) {
-      const regionSet = new Set();
-      const themeSet = new Set();
-      const mediaSet = new Set();
-
-      items.filter(item => !isExcludedItem(item)).forEach(item => {
-        splitCsv(pickField(item, ['Regions', 'regions'])).forEach(r => regionSet.add(r));
-        splitCsv(pickField(item, ['Knowledge_Themes', 'knowledge_themes'])).forEach(t => themeSet.add(t));
-        const m = String(pickField(item, ['Media_Type', 'media_type', 'Media', 'media']) || '').trim();
-        if (m) mediaSet.add(m);
-      });
-
-      renderCheckboxGroup('regionFilterGroup', 'reg', Array.from(regionSet));
-      renderCheckboxGroup('themeFilterGroup', 'thm', Array.from(themeSet));
-      renderCheckboxGroup('mediaFilterGroup', 'med', Array.from(mediaSet));
-    }
-
-    function renderCheckboxGroup(containerId, prefix, values) {
-      const container = document.getElementById(containerId);
-      if (!container) return;
-      container.innerHTML = values.map((val, idx) => {
-        const id = `${prefix}_${idx}`;
-        const safeVal = escapeHtml(val);
-        return `
-          <label class="checkbox-item" for="${id}">
-            <input type="checkbox" id="${id}" value="${safeVal}" />
-            <span>${safeVal}</span>
-          </label>
-        `;
-      }).join('');
-    }
-
-    function matchesSelectedLanguages(item, selectedLangs) {
-      if (!selectedLangs || selectedLangs.length === 0) return true;
-      const lang = getLanguageGroup(item);
-
-      return selectedLangs.some(sel => {
-        const target = String(sel || '').trim();
-        if (target === '日本語以外') {
-          return lang === '日本語以外' || (lang !== '' && lang !== '日本語');
-        }
-        return lang === target;
-      });
-    }
-
-    function matchesSelectedThemes(item, selectedThemes) {
-      if (!selectedThemes || selectedThemes.length === 0) return true;
-      const itemThemes = splitCsv(pickField(item, ['Knowledge_Themes', 'knowledge_themes']));
-      return selectedThemes.some(sel =>
-        itemThemes.some(t => t.includes(sel) || sel.includes(t))
-      );
-    }
-
-    function matchesSelectedMedia(item, selectedMedia) {
-      if (!selectedMedia || selectedMedia.length === 0) return true;
-      const itemMedia = String(pickField(item, ['Media_Type', 'media_type', 'Media', 'media']) || '').trim();
-      return selectedMedia.includes(itemMedia);
-    }
-
-    function matchesKeyword(item, keyword) {
-      const q = String(keyword || '').trim().toLowerCase();
-      if (!q) return true;
-      const hay = [
-        getCleanTitle(item),
-        getCleanSummary(item),
-        getCleanAction(item),
-        pickField(item, ['Regions', 'regions']),
-        pickField(item, ['Knowledge_Themes', 'knowledge_themes']),
-        pickField(item, ['Mentioned_Places', 'mentioned_places']),
-        pickField(item, ['Sub_Topics', 'sub_topics']),
-        getLanguageGroup(item)
-      ].join(' ').toLowerCase();
-      return hay.includes(q);
-    }
-
-    function applyFiltersAndRender() {
-      syncCheckboxVisualStates();
-
-      const activeItems = allItems.filter(item => !isExcludedItem(item));
-      const selectedRegions = getCheckedValues('regionFilterGroup');
-      const selectedThemes = getCheckedValues('themeFilterGroup');
-      const selectedMedia = getCheckedValues('mediaFilterGroup');
-      const selectedLangs = getCheckedValues('langFilterGroup');
-      const favOnly = Boolean(document.getElementById('favOnlyCheckbox')?.checked);
-      const sortBy = document.getElementById('sortSelect')?.value || 'default';
-      const keyword = document.getElementById('searchInput')?.value || '';
-
-      let filtered = activeItems.filter((item, idx) => {
-        const key = getItemKey(item, idx);
-        if (favOnly && !likedIds.has(key)) return false;
-        if (!matchesSelectedRegions(item, selectedRegions)) return false;
-        if (!matchesSelectedThemes(item, selectedThemes)) return false;
-        if (!matchesSelectedMedia(item, selectedMedia)) return false;
-        if (!matchesSelectedLanguages(item, selectedLangs)) return false;
-        if (!matchesKeyword(item, keyword)) return false;
-        return true;
-      });
-
-      if (sortBy === 'views_desc') {
-        filtered = filtered.slice().sort((a, b) => getNumericViewCount(b) - getNumericViewCount(a));
-      } else if (sortBy === 'likes_desc') {
-        filtered = filtered.slice().sort((a, b) => getSharedLikeCount(b) - getSharedLikeCount(a));
+      if (!arr.length) {
+        const pj = parseEmbeddedJson(item);
+        if (pj && Array.isArray(pj.timestamps)) arr = pj.timestamps;
       }
-
-      renderCards(filtered);
-      updateCountText(filtered.length, activeItems.length);
-      updateFavCounter();
+      return arr.map(s => String(s).trim()).filter(Boolean).map(s => {
+        const m = s.match(/^[・\-\*\s]*(\d{1,2}(?::\d{2}){1,2})\s*[:：\-–—]?\s*(.*)$/);
+        if (!m) return null;
+        const parts = m[1].split(':').map(Number);
+        const sec = parts.length === 3 ? parts[0] * 3600 + parts[1] * 60 + parts[2] : parts[0] * 60 + parts[1];
+        return { time: m[1], sec, text: m[2] };
+      }).filter(Boolean);
+    }
+    function youtubeId(url) {
+      const m = String(url || '').match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/);
+      return m ? m[1] : '';
+    }
+    function withTime(url, sec) {
+      return url + (url.includes('?') ? '&' : '?') + 't=' + sec + 's';
     }
 
-    function updateCountText(shownCount, totalCount) {
-      const el = document.getElementById('countText');
-      if (!el) return;
-      el.textContent = `${shownCount} 件表示（全 ${totalCount} 件）`;
+    /* ---------------- 前処理（描画・絞り込みで使う値を1回だけ計算） ---------------- */
+    function prepare(rawItems) {
+      const out = [];
+      rawItems.forEach((item, idx) => {
+        if (!item || typeof item !== 'object' || !isVisibleItem(item)) return;
+        const url = safeUrl(pickField(item, ['URL', 'url']));
+        const explicitKey = String(pickField(item, ['item_key', 'Item_Key']) || '').trim();
+        const title = cleanTitle(item);
+        const key = explicitKey || String(pickField(item, ['URL', 'url']) || '').trim() || `${title}__${idx}`;
+        const regions = splitCsv(pickField(item, ['Regions', 'regions']));
+        const themes = splitCsv(pickField(item, ['Knowledge_Themes', 'knowledge_themes']));
+        const summary = cleanSummary(item);
+        const action = cleanAction(item);
+        const places = splitCsv(pickField(item, ['Mentioned_Places', 'mentioned_places'])).slice(0, 6);
+        const subTopics = String(pickField(item, ['Sub_Topics', 'sub_topics']) || '');
+        const media = String(pickField(item, ['Media_Type', 'media_type', 'Media', 'media']) || '').trim() || 'Blog';
+        const lang = languageGroup(item);
+        const date = formatDateOnly(pickField(item, ['Published_Date', 'published_date']));
+        const views = toNum(pickField(item, ['view_count', 'View_Count', 'viewCount']));
+        const likes = Math.max(0, Math.floor(toNum(pickField(item, ['like_count', 'Like_Count', 'likeCount']))));
+        item._ = {
+          key, url, title, summary, action, regions, themes, places, subTopics, media, lang, date, views, likes,
+          creator: String(pickField(item, ['Creator_Type', 'creator_type']) || '').trim(),
+          style: String(pickField(item, ['Content_Style', 'content_style']) || '').trim(),
+          timestamps: parseTimestamps(item),
+          regionHay: normalizeForRegionMatch([regions.join(' '), title, summary, places.join(' '), subTopics].join(' ')),
+          themeHay: themes.concat(splitCsv(subTopics)).join(' '),
+          searchHay: [title, summary, action, regions.join(' '), themes.join(' '), places.join(' '), subTopics, lang, media].join(' ').toLowerCase()
+        };
+        out.push(item);
+      });
+      return out;
     }
 
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+    /* ---------------- 絞り込み判定 ---------------- */
+    function buildRegionKeywords(selectedRegion) {
+      const keywords = new Set();
+      const raw = String(selectedRegion || '').trim();
+      if (!raw) return [];
+      keywords.add(raw);
+      raw.replace(/[（()）]/g, ' ').split(/[・、,/／\s ]+/).forEach(part => {
+        const p = part.trim();
+        if (p.length >= 2) keywords.add(p);
+      });
+      const isBroad = raw.includes('（') || raw.includes('(') || raw.includes('・');
+      if (isBroad) {
+        const norm = normalizeForRegionMatch(raw);
+        REGION_EXPANSION_GROUPS.forEach(group => {
+          if (group.some(m => norm.includes(normalizeForRegionMatch(m)))) group.forEach(m => keywords.add(m));
+        });
+      }
+      return Array.from(keywords).map(normalizeForRegionMatch).filter(Boolean);
+    }
+    const regionKwCache = new Map();
+    function regionKeywords(sel) {
+      if (!regionKwCache.has(sel)) regionKwCache.set(sel, buildRegionKeywords(sel));
+      return regionKwCache.get(sel);
+    }
+    function matchRegions(item, sels) {
+      if (!sels.length) return true;
+      return sels.some(sel => regionKeywords(sel).some(kw => item._.regionHay.includes(kw)));
+    }
+    function matchThemes(item, sels) {
+      if (!sels.length) return true;
+      return sels.some(sel => item._.themes.some(t => t.includes(sel) || sel.includes(t)));
+    }
+    function matchMedia(item, sels) { return !sels.length || sels.includes(item._.media); }
+    function matchLang(item, sels) {
+      if (!sels.length) return true;
+      return sels.some(sel => sel === '日本語以外' ? isGlobalLang(item._.lang) : item._.lang === sel);
+    }
+    function matchStep(item, stepId) {
+      if (!stepId) return true;
+      const step = STEPS.find(s => s.id === stepId);
+      return !!step && step.keys.some(k => item._.themeHay.includes(k));
+    }
+    function matchKeyword(item, q) {
+      const kw = String(q || '').trim().toLowerCase();
+      if (!kw) return true;
+      return kw.split(/\s+/).every(w => item._.searchHay.includes(w));
+    }
+    function getFiltered() {
+      const regions = Array.from(state.regions), themes = Array.from(state.themes);
+      const media = Array.from(state.media), langs = Array.from(state.langs);
+      let out = allItems.filter(item => {
+        if (state.favOnly && !likedIds.has(item._.key)) return false;
+        if (state.unreadOnly && readIds.has(item._.key)) return false;
+        return matchStep(item, state.step) && matchRegions(item, regions) && matchThemes(item, themes)
+          && matchMedia(item, media) && matchLang(item, langs) && matchKeyword(item, state.q);
+      });
+      const dt = it => { const t = Date.parse(it._.date); return isNaN(t) ? 0 : t; };
+      if (state.sort === 'views_desc') out = out.slice().sort((a, b) => b._.views - a._.views);
+      else if (state.sort === 'likes_desc') out = out.slice().sort((a, b) => b._.likes - a._.likes);
+      else if (state.sort === 'date_desc') out = out.slice().sort((a, b) => dt(b) - dt(a));
+      return out;
+    }
+
+    /* ---------------- アフィリエイト ---------------- */
+    function resolveAffiliateLink(item) {
+      const custom = safeUrl(pickField(item, ['Affiliate_URL', 'affiliate_url']));
+      if (custom) {
+        const label = String(pickField(item, ['Affiliate_Label', 'affiliate_label']) || '').trim() || '関連する旅行サービスを見る →';
+        return { badge: 'PR', label, url: custom };
+      }
+      for (const rule of AFFILIATE_RULES) {
+        if (rule.match(item._.regions, item._.themes)) {
+          const link = AFFILIATE_LINKS[rule.target];
+          if (link && link.url && !link.url.includes('REPLACE_AFFILIATE_URL_')) return link;
+        }
+      }
+      return null;
+    }
+
+    /* ---------------- 情報の鮮度 ---------------- */
+    function freshness(dateStr) {
+      if (!dateStr) return { cls: '', label: '公開日不明' };
+      const t = Date.parse(dateStr);
+      if (isNaN(t)) return { cls: '', label: dateStr };
+      const months = (Date.now() - t) / (1000 * 60 * 60 * 24 * 30.44);
+      if (months <= 6) return { cls: 'fresh-new', label: `${dateStr}・新しめ` };
+      if (months > 18) return { cls: 'fresh-old', label: `${dateStr}・情報が古い可能性` };
+      return { cls: '', label: dateStr };
+    }
+
+    /* ---------------- 描画 ---------------- */
+    const $ = id => document.getElementById(id);
+
+    function listHtml(text) {
+      const lines = String(text || '').split(/\n+/).map(s => s.replace(/^\s*[・\-•*]\s*/, '').trim()).filter(Boolean);
+      if (!lines.length) return '';
+      return `<ul class="points">${lines.map(l => `<li>${escapeHtml(l)}</li>`).join('')}</ul>`;
+    }
+    function paraHtml(text) {
+      return String(text || '').split(/\n+/).map(s => s.replace(/^\s*[・\-•*]\s*/, '').trim()).filter(Boolean).map(escapeHtml).join('<br>');
+    }
+
+    let pixelShown = false;
+    function cardHtml(item) {
+      const d = item._;
+      const isLiked = likedIds.has(d.key);
+      const isRead = readIds.has(d.key);
+      const yt = youtubeId(d.url);
+      const fr = freshness(d.date);
+      const aff = resolveAffiliateLink(item);
+      const viewsText = formatViewCount(d.views);
+      const canJump = !!yt && !!d.url;
+
+      const thumb = yt ? `
+        <a class="thumb" href="${escapeHtml(d.url)}" target="_blank" rel="noopener noreferrer" aria-label="動画を開く">
+          <img src="https://i.ytimg.com/vi/${yt}/mqdefault.jpg" alt="" loading="lazy" onerror="this.closest('.thumb').remove()" />
+          <span class="play" aria-hidden="true">▶</span>
+        </a>` : '';
+
+      const tsHtml = d.timestamps.length ? `
+        <details class="ts">
+          <summary>見どころタイムスタンプ（${d.timestamps.length}）</summary>
+          <ol>${d.timestamps.map(t => canJump
+            ? `<li><a href="${escapeHtml(withTime(d.url, t.sec))}" target="_blank" rel="noopener noreferrer">${escapeHtml(t.time)}</a>${escapeHtml(t.text)}</li>`
+            : `<li><span class="t">${escapeHtml(t.time)}</span>${escapeHtml(t.text)}</li>`).join('')}</ol>
+        </details>` : '';
+
+      const pixel = aff && aff.pixelUrl && !pixelShown
+        ? `<img src="${escapeHtml(aff.pixelUrl)}" width="1" height="1" alt="" style="position:absolute;width:1px;height:1px;border:0" loading="lazy" />` : '';
+
+      if (pixel) pixelShown = true;
+      return `
+        <article class="card ${isRead ? 'is-read' : ''}" data-key="${escapeHtml(d.key)}">
+          ${thumb}
+          <div class="card-body">
+            <div class="meta">
+              <span class="pill media" data-media="${escapeHtml(d.media)}">${escapeHtml(d.media)}</span>
+              ${isGlobalLang(d.lang) ? '<span class="pill global">海外の声</span>' : ''}
+              ${d.creator ? `<span class="pill">${escapeHtml(d.creator)}</span>` : ''}
+              ${d.style ? `<span class="pill">${escapeHtml(d.style)}</span>` : ''}
+            </div>
+            <h3 class="card-title">${escapeHtml(d.title)}</h3>
+            ${d.regions.length ? `<div class="places">${d.regions.map(r => `<span>${escapeHtml(r)}</span>`).join('')}</div>` : ''}
+            ${listHtml(d.summary)}
+            ${d.action ? `<div class="action"><b>出発前にやること</b>${paraHtml(d.action)}</div>` : ''}
+            ${tsHtml}
+            ${aff ? `<div class="aff"><span class="pr">${escapeHtml(aff.badge || 'PR')}</span><a href="${escapeHtml(aff.url)}" target="_blank" rel="noopener noreferrer sponsored">${escapeHtml(aff.label)}</a>${pixel}</div>` : ''}
+          </div>
+          <div class="card-foot">
+            <span class="fresh ${fr.cls}">${escapeHtml(fr.label)}${viewsText ? `<span class="vw">${escapeHtml(viewsText)}</span>` : ''}</span>
+            <button type="button" class="act like-btn ${isLiked ? 'is-liked' : ''}" data-act="like" aria-pressed="${isLiked}" aria-label="いいね">
+              <span class="like-icon">${isLiked ? '♥' : '♡'}</span><span class="like-count">${d.likes + (isLiked ? 1 : 0)}</span>
+            </button>
+            <button type="button" class="act read-btn ${isRead ? 'is-read' : ''}" data-act="read" aria-pressed="${isRead}">${isRead ? '✓ 読んだ' : '読んだ'}</button>
+            ${d.url ? `<a class="act src" href="${escapeHtml(d.url)}" target="_blank" rel="noopener noreferrer">元を見る →</a>` : ''}
+          </div>
+        </article>`;
     }
 
     function renderCards(items) {
-      const grid = document.getElementById('cardsGrid');
-      if (!grid) return;
-
-      if (!items || items.length === 0) {
-        grid.innerHTML = '<div class="empty">条件に一致する記事・動画が見つかりませんでした。「条件をリセット」をお試しください。</div>';
+      const grid = $('cardsGrid');
+      grid.setAttribute('aria-busy', 'false');
+      if (!items.length) {
+        grid.innerHTML = `<div class="empty"><p>条件に一致する記事・動画が見つかりませんでした。</p><button type="button" class="btn" data-action="reset">条件をリセット</button></div>`;
         return;
       }
-
-      grid.innerHTML = items.map((item, idx) => {
-        const key = getItemKey(item, idx);
-        const isLiked = likedIds.has(key);
-        const likeCount = getSharedLikeCount(item) + (isLiked ? 1 : 0);
-        const mediaType = escapeHtml(pickField(item, ['Media_Type', 'media_type']) || '記事');
-        const langGroup = escapeHtml(getLanguageGroup(item));
-        const viewsText = formatViewCount(pickField(item, ['view_count', 'View_Count', 'viewCount']));
-        const title = escapeHtml(getCleanTitle(item));
-        const summary = escapeHtml(getCleanSummary(item));
-        const action = escapeHtml(getCleanAction(item));
-        const regions = escapeHtml(pickField(item, ['Regions', 'regions']) || '');
-        const themes = escapeHtml(pickField(item, ['Knowledge_Themes', 'knowledge_themes']) || '');
-        const dateStr = escapeHtml(formatDateOnly(pickField(item, ['Published_Date', 'published_date'])));
-        const sourceUrl = String(pickField(item, ['URL', 'url']) || '').trim();
-        const aff = resolveAffiliateLink(item);
-
-        const tagsParts = [];
-        if (regions) tagsParts.push(`📍 ${regions}`);
-        if (themes) tagsParts.push(`🏷️ ${themes}`);
-
-        return `
-          <article class="card">
-            <div class="card-top">
-              <div class="meta-row">
-                <span class="badge">${mediaType}</span>
-                <span class="badge-lang">${langGroup}</span>
-                ${viewsText ? `<span class="badge-views">▶ ${escapeHtml(viewsText)}</span>` : ''}
-              </div>
-              <button
-                type="button"
-                class="like-btn ${isLiked ? 'is-liked' : ''}"
-                data-item-key="${escapeHtml(key)}"
-                aria-pressed="${isLiked}"
-                aria-label="いいね"
-              >
-                <span class="like-icon">${isLiked ? '♥' : '♡'}</span>
-                <span class="like-count">${likeCount}</span>
-              </button>
-            </div>
-
-            <h3 class="card-title">${title}</h3>
-            ${tagsParts.length ? `<div class="tags">${tagsParts.join(' ')}</div>` : ''}
-            ${summary ? `<p class="summary">${summary}</p>` : ''}
-
-            ${action ? `
-              <div class="action-box">
-                <span class="action-label">旅行前の準備・注意点</span>
-                <div class="action-text">${action}</div>
-              </div>
-            ` : ''}
-
-            ${aff ? `
-              <div class="affiliate-box">
-                <span class="affiliate-tag">${escapeHtml(aff.badge || 'PR')}</span>
-                <a class="affiliate-link" href="${escapeHtml(aff.url)}" target="_blank" rel="noopener noreferrer sponsored">${escapeHtml(aff.label)}</a>
-              </div>
-            ` : ''}
-
-            <div class="card-footer">
-              <span>${dateStr || ''}</span>
-              ${sourceUrl ? `<a href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener noreferrer">元記事・動画を見る →</a>` : '<span></span>'}
-            </div>
-          </article>
-        `;
-      }).join('');
+      pixelShown = false;
+      grid.innerHTML = items.map(cardHtml).join('');
     }
 
-    function bindEvents() {
-      ['regionFilterGroup', 'themeFilterGroup', 'mediaFilterGroup', 'langFilterGroup'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.addEventListener('change', applyFiltersAndRender);
-      });
+    function renderSkeleton() {
+      $('cardsGrid').innerHTML = Array.from({ length: 6 }, () => `
+        <div class="card skeleton" aria-hidden="true">
+          <div class="sk" style="aspect-ratio:16/9;border-radius:0"></div>
+          <div class="card-body">
+            <div class="sk" style="height:20px;width:45%"></div>
+            <div class="sk" style="height:24px;width:90%"></div>
+            <div class="sk" style="height:14px"></div><div class="sk" style="height:14px;width:85%"></div><div class="sk" style="height:14px;width:70%"></div>
+          </div>
+        </div>`).join('');
+    }
 
-      document.getElementById('favOnlyCheckbox')?.addEventListener('change', applyFiltersAndRender);
-      document.getElementById('sortSelect')?.addEventListener('change', applyFiltersAndRender);
-      document.getElementById('searchInput')?.addEventListener('input', applyFiltersAndRender);
-
-      document.getElementById('resetBtn')?.addEventListener('click', () => {
-        document.querySelectorAll('.controls input[type="checkbox"]').forEach(cb => {
-          cb.checked = false;
-        });
-        const favCb = document.getElementById('favOnlyCheckbox');
-        if (favCb) favCb.checked = false;
-        const sortEl = document.getElementById('sortSelect');
-        if (sortEl) sortEl.value = 'default';
-        const searchEl = document.getElementById('searchInput');
-        if (searchEl) searchEl.value = '';
-        applyFiltersAndRender();
-      });
-
-      document.getElementById('cardsGrid')?.addEventListener('click', e => {
-        const btn = e.target.closest('.like-btn');
-        if (!btn) return;
-        const key = btn.getAttribute('data-item-key');
-        if (!key) return;
-        if (likedIds.has(key)) {
-          likedIds.delete(key);
-        } else {
-          likedIds.add(key);
-        }
-        saveFavorites();
-        applyFiltersAndRender();
-      });
-
-      document.querySelectorAll('.theme-jump-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const targetRegion = btn.getAttribute('data-filter-region') || '';
-          const targetTheme = btn.getAttribute('data-filter-theme') || '';
-
-          document.querySelectorAll('.controls input[type="checkbox"]').forEach(cb => {
-            cb.checked = false;
-          });
-
-          if (targetRegion) {
-            document.querySelectorAll('#regionFilterGroup input[type="checkbox"]').forEach(cb => {
-              if (cb.value.includes(targetRegion)) cb.checked = true;
-            });
-          }
-          if (targetTheme) {
-            document.querySelectorAll('#themeFilterGroup input[type="checkbox"]').forEach(cb => {
-              if (cb.value.includes(targetTheme)) cb.checked = true;
-            });
-          }
-
-          applyFiltersAndRender();
-          document.querySelector('.controls')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        });
+    function renderSteps() {
+      $('stepsList').innerHTML = STEPS.map((s, i) => `
+        <li>
+          <button type="button" class="step" data-step="${s.id}" aria-pressed="false">
+            <span class="step-no">${i + 1}</span>
+            <span class="step-title">${escapeHtml(s.title)}</span>
+            <span class="step-desc">${escapeHtml(s.desc)}</span>
+            <span class="step-meta"><span class="step-count"></span><span class="step-read"></span></span>
+            <span class="progress"><i></i></span>
+          </button>
+        </li>`).join('');
+      updateSteps();
+    }
+    function updateSteps() {
+      document.querySelectorAll('.step').forEach(btn => {
+        const id = btn.getAttribute('data-step');
+        const inStep = allItems.filter(it => matchStep(it, id));
+        const read = inStep.filter(it => readIds.has(it._.key)).length;
+        btn.setAttribute('aria-pressed', String(state.step === id));
+        btn.querySelector('.step-count').textContent = `${inStep.length}件`;
+        btn.querySelector('.step-read').textContent = inStep.length ? `${read}/${inStep.length} 読了` : '';
+        btn.querySelector('.progress > i').style.width = inStep.length ? Math.round(read / inStep.length * 100) + '%' : '0';
       });
     }
 
-    async function initApp() {
-      bindEvents();
-      updateFavCounter();
+    function countBy(values, fn) {
+      const m = new Map();
+      values.forEach(v => m.set(v, allItems.filter(it => fn(it, v)).length));
+      return m;
+    }
+    function renderChipGroup(containerId, setName, values, counter) {
+      const counts = countBy(values, counter);
+      const sorted = values.slice().sort((a, b) => counts.get(b) - counts.get(a));
+      $(containerId).innerHTML = sorted.map(v => `
+        <button type="button" class="chip" data-set="${setName}" data-val="${escapeHtml(v)}" aria-pressed="false">${escapeHtml(v)} <small>${counts.get(v)}</small></button>`).join('');
+    }
+    function buildFilters() {
+      const regionSet = new Set(), themeSet = new Set(), mediaSet = new Set();
+      allItems.forEach(it => {
+        it._.regions.forEach(r => regionSet.add(r));
+        it._.themes.forEach(t => themeSet.add(t));
+        mediaSet.add(it._.media);
+      });
+      renderChipGroup('regionChips', 'regions', Array.from(regionSet), (it, v) => matchRegions(it, [v]));
+      renderChipGroup('themeChips', 'themes', Array.from(themeSet), (it, v) => matchThemes(it, [v]));
+      renderChipGroup('mediaChips', 'media', Array.from(mediaSet), (it, v) => it._.media === v);
+      renderChipGroup('langChips', 'langs', ['日本語', '日本語以外'], (it, v) => matchLang(it, [v]));
+    }
 
+    function syncUi(filteredCount) {
+      document.querySelectorAll('.chip[data-set]').forEach(c => {
+        c.setAttribute('aria-pressed', String(state[c.dataset.set].has(c.dataset.val)));
+      });
+      $('favOnlyChip').setAttribute('aria-pressed', String(state.favOnly));
+      $('unreadChip').setAttribute('aria-pressed', String(state.unreadOnly));
+      $('favCountText').textContent = String(likedIds.size);
+      $('sortSelect').value = state.sort;
+      $('sortSelectMobile').value = state.sort;
+
+      const n = state.regions.size + state.themes.size + state.media.size + state.langs.size
+        + (state.step ? 1 : 0) + (state.favOnly ? 1 : 0) + (state.unreadOnly ? 1 : 0);
+      const badge = $('filterCount');
+      badge.textContent = String(n);
+      badge.classList.toggle('on', n > 0);
+
+      const tags = [];
+      if (state.step) tags.push({ set: 'step', val: state.step, label: 'ステップ: ' + STEPS.find(s => s.id === state.step).title });
+      ['regions', 'themes', 'media', 'langs'].forEach(k => state[k].forEach(v => tags.push({ set: k, val: v, label: v })));
+      if (state.favOnly) tags.push({ set: 'favOnly', val: '', label: '♥ いいねのみ' });
+      if (state.unreadOnly) tags.push({ set: 'unreadOnly', val: '', label: '未読のみ' });
+      $('activeBar').innerHTML = tags.map(t =>
+        `<button type="button" class="tag-x" data-rm-set="${t.set}" data-rm-val="${escapeHtml(t.val)}">${escapeHtml(t.label)}</button>`).join('');
+
+      $('countText').textContent = `${filteredCount}件を表示（全${allItems.length}件）`;
+      updateSteps();
+    }
+
+    function applyFiltersAndRender() {
+      const filtered = getFiltered();
+      renderCards(filtered);
+      syncUi(filtered.length);
+    }
+
+    function resetAll() {
+      state.q = ''; state.regions.clear(); state.themes.clear(); state.media.clear(); state.langs.clear();
+      state.step = ''; state.favOnly = false; state.unreadOnly = false; state.sort = 'default';
+      $('searchInput').value = '';
+      applyFiltersAndRender();
+    }
+
+    function updateHero() {
+      const regionSet = new Set();
+      allItems.forEach(it => it._.regions.forEach(r => regionSet.add(r)));
+      $('statTotal').textContent = String(allItems.length);
+      $('statRegions').textContent = String(regionSet.size);
+      $('statGlobal').textContent = String(allItems.filter(it => isGlobalLang(it._.lang)).length);
+    }
+
+    function showBanner(html) {
+      const b = $('banner');
+      b.innerHTML = html;
+      b.hidden = !html;
+    }
+
+    /* ---------------- データ取得（キャッシュ＋タイムアウト＋再試行） ---------------- */
+    function readCache() {
       try {
-        const res = await fetch(GAS_WEBAPP_URL);
+        const c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+        if (c && Array.isArray(c.items)) return c;
+      } catch (_e) {}
+      return null;
+    }
+    function writeCache(items) {
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), items })); }
+      catch (_e) { /* 容量超過などは無視 */ }
+    }
+    async function fetchRemote() {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
+      try {
+        const res = await fetch(GAS_WEBAPP_URL, { signal: ctrl.signal });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
-        allItems = Array.isArray(data) ? data : (Array.isArray(data.items) ? data.items : (Array.isArray(data.rows) ? data.rows : []));
-        populateDynamicFilters(allItems);
-        applyFiltersAndRender();
-      } catch (err) {
-        console.error('Failed to load items:', err);
-        const countEl = document.getElementById('countText');
-        if (countEl) countEl.textContent = 'データの読み込みに失敗しました';
-        const grid = document.getElementById('cardsGrid');
-        if (grid) {
-          grid.innerHTML = `<div class="empty">データの取得に失敗しました（${escapeHtml(err.message)}）。時間をおいて再度お試しください。</div>`;
+        return Array.isArray(data) ? data : (Array.isArray(data.items) ? data.items : (Array.isArray(data.rows) ? data.rows : []));
+      } finally { clearTimeout(timer); }
+    }
+    function adopt(rawItems, savedAt) {
+      allItems = prepare(rawItems);
+      rawLoadedAt = savedAt || Date.now();
+      updateHero();
+      buildFilters();
+      renderSteps();
+      applyFiltersAndRender();
+      if (savedAt) {
+        const d = new Date(savedAt);
+        $('updatedText').textContent = `データ取得: ${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      } else { $('updatedText').textContent = ''; }
+    }
+
+    async function loadData() {
+      const cache = readCache();
+      if (cache) adopt(cache.items, cache.t);
+      else { renderSkeleton(); $('cardsGrid').setAttribute('aria-busy', 'true'); }
+
+      let lastErr;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const items = await fetchRemote();
+          writeCache(items);
+          adopt(items, Date.now());
+          showBanner('');
+          return;
+        } catch (err) {
+          lastErr = err;
+          console.error('Failed to load items (attempt ' + (attempt + 1) + '):', err);
         }
+      }
+      const msg = escapeHtml(lastErr && lastErr.name === 'AbortError' ? '通信がタイムアウトしました' : (lastErr && lastErr.message) || '不明なエラー');
+      if (cache) {
+        showBanner(`最新データを取得できなかったため、前回保存したデータを表示しています（${msg}）。<button type="button" class="link-btn" data-action="retry">再読み込み</button>`);
+      } else {
+        $('countText').textContent = 'データの読み込みに失敗しました';
+        $('cardsGrid').setAttribute('aria-busy', 'false');
+        $('cardsGrid').innerHTML = `<div class="empty"><p>データの取得に失敗しました（${msg}）。電波の良い場所で、もう一度お試しください。</p><button type="button" class="btn" data-action="retry">再読み込み</button></div>`;
       }
     }
 
-    initApp();
+    /* ---------------- イベント ---------------- */
+    function toggleIn(set, val) { set.has(val) ? set.delete(val) : set.add(val); }
+
+    function bindEvents() {
+      const panel = $('filterPanel'), toggle = $('filterToggle');
+      const setPanel = open => { panel.hidden = !open; toggle.setAttribute('aria-expanded', String(open)); };
+      toggle.addEventListener('click', () => setPanel(panel.hidden));
+      $('closePanelBtn').addEventListener('click', () => { setPanel(false); $('cardsGrid').scrollIntoView({ block: 'start' }); });
+
+      let timer;
+      $('searchInput').addEventListener('input', e => {
+        clearTimeout(timer);
+        timer = setTimeout(() => { state.q = e.target.value; applyFiltersAndRender(); }, 150);
+      });
+      const onSort = e => { state.sort = e.target.value; applyFiltersAndRender(); };
+      $('sortSelect').addEventListener('change', onSort);
+      $('sortSelectMobile').addEventListener('change', onSort);
+      $('resetBtn').addEventListener('click', resetAll);
+
+      panel.addEventListener('click', e => {
+        const chip = e.target.closest('.chip');
+        if (!chip) return;
+        if (chip.id === 'favOnlyChip') state.favOnly = !state.favOnly;
+        else if (chip.id === 'unreadChip') state.unreadOnly = !state.unreadOnly;
+        else if (chip.dataset.set) toggleIn(state[chip.dataset.set], chip.dataset.val);
+        applyFiltersAndRender();
+      });
+
+      $('activeBar').addEventListener('click', e => {
+        const b = e.target.closest('.tag-x');
+        if (!b) return;
+        const set = b.dataset.rmSet, val = b.dataset.rmVal;
+        if (set === 'step') state.step = '';
+        else if (set === 'favOnly') state.favOnly = false;
+        else if (set === 'unreadOnly') state.unreadOnly = false;
+        else state[set].delete(val);
+        applyFiltersAndRender();
+      });
+
+      $('stepsList').addEventListener('click', e => {
+        const btn = e.target.closest('.step');
+        if (!btn) return;
+        const id = btn.dataset.step;
+        state.step = state.step === id ? '' : id;
+        applyFiltersAndRender();
+        if (state.step) $('library').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      document.addEventListener('click', e => {
+        const a = e.target.closest('[data-action]');
+        if (!a) return;
+        if (a.dataset.action === 'reset') resetAll();
+        if (a.dataset.action === 'retry') { showBanner(''); loadData(); }
+      });
+
+      $('cardsGrid').addEventListener('click', e => {
+        const btn = e.target.closest('[data-act]');
+        if (!btn) return;
+        const card = btn.closest('.card');
+        const key = card && card.dataset.key;
+        if (!key) return;
+        const item = allItems.find(it => it._.key === key);
+        if (!item) return;
+
+        if (btn.dataset.act === 'like') {
+          likedIds.has(key) ? likedIds.delete(key) : likedIds.add(key);
+          saveSet(FAVORITES_STORAGE_KEY, likedIds);
+          const on = likedIds.has(key);
+          btn.classList.toggle('is-liked', on);
+          btn.setAttribute('aria-pressed', String(on));
+          btn.querySelector('.like-icon').textContent = on ? '♥' : '♡';
+          btn.querySelector('.like-count').textContent = String(item._.likes + (on ? 1 : 0));
+          $('favCountText').textContent = String(likedIds.size);
+          if (state.favOnly || state.sort === 'likes_desc') applyFiltersAndRender();
+        } else if (btn.dataset.act === 'read') {
+          readIds.has(key) ? readIds.delete(key) : readIds.add(key);
+          saveSet(READ_STORAGE_KEY, readIds);
+          const on = readIds.has(key);
+          btn.classList.toggle('is-read', on);
+          btn.setAttribute('aria-pressed', String(on));
+          btn.textContent = on ? '✓ 読んだ' : '読んだ';
+          card.classList.toggle('is-read', on);
+          updateSteps();
+          if (state.unreadOnly) applyFiltersAndRender();
+        }
+      });
+    }
+
+    bindEvents();
+    $('favCountText').textContent = String(likedIds.size);
+    loadData();
   </script>
 </body>
 </html>
