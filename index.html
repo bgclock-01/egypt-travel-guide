@@ -261,6 +261,10 @@
     .act.src { margin-left: auto; background: var(--nile-deep); color: #fff; border-color: var(--nile-deep); text-decoration: none; }
     @media (prefers-color-scheme: dark) { .act.src { background: #2a6b8e; border-color: #2a6b8e; } }
 
+    .embed { text-align: center; }
+    .embed-btn { background: var(--tt); color: #fff; border-color: var(--tt); min-height: 44px; padding: 0 18px; }
+    .embed-note { margin: 4px 0 0; font-size: .72rem; color: var(--muted); }
+    .embed iframe { display: block; width: 100%; max-width: 340px; height: 740px; margin: 0 auto; border: 0; border-radius: 10px; background: var(--bg); }
     .skeleton { pointer-events: none; }
     .sk { background: linear-gradient(90deg, var(--line) 25%, color-mix(in srgb, var(--line) 50%, var(--surface)) 50%, var(--line) 75%); background-size: 200% 100%; animation: sh 1.3s linear infinite; border-radius: 8px; }
     @keyframes sh { to { background-position: -200% 0; } }
@@ -430,7 +434,7 @@
 
           <h3>2. Cookie（クッキー）およびローカルストレージの利用</h3>
           <p>
-            当サイトでは、利用者の利便性向上（お気に入り・いいね・既読状態の保持、表示の高速化のためのデータ一時保存）のためにブラウザの localStorage を使用しています。また、提携するアフィリエイトサービスプロバイダ（ASP）および広告主は、成果計測のために Cookie や識別子を使用する場合があります。利用者はブラウザの設定により Cookie の受け入れを拒否することが可能です。
+            当サイトでは、利用者の利便性向上（お気に入り・いいね・既読状態の保持、表示の高速化のためのデータ一時保存）のためにブラウザの localStorage を使用しています。いいねボタンを押すと、記事の識別情報（URL）と加算・減算の情報のみが運営者のスプレッドシートに送信され、いいね数として集計されます（氏名・メールアドレス等の個人情報は送信しません）。TikTok動画は、「ここで再生」ボタンを押した場合にのみ、TikTok社の埋め込み機能を読み込みます。その際、TikTok社がCookie等を利用する場合があります。また、提携するアフィリエイトサービスプロバイダ（ASP）および広告主は、成果計測のために Cookie や識別子を使用する場合があります。利用者はブラウザの設定により Cookie の受け入れを拒否することが可能です。
           </p>
 
           <h3>3. 個人情報の取り扱い</h3>
@@ -465,6 +469,11 @@
     const READ_STORAGE_KEY = 'egypt_travel_guide_read_v1';
     const CACHE_KEY = 'egypt_travel_guide_cache_v1';
     const FETCH_TIMEOUT_MS = 20000;
+
+    // いいね集計用 Web App の URL（likes_api.gs をデプロイして発行されたURLを貼る）。
+    // 空のままなら、いいねは従来どおり「この端末だけ」に保存されます。
+    const LIKES_API_URL = '';
+    const LIKE_SYNCED_KEY = 'egypt_travel_guide_like_synced_v1';
 
     /* ---------------- 出発前ステップ（テーマ名のキーワードで該当記事を判定） ---------------- */
     const STEPS = [
@@ -527,6 +536,10 @@
     let allItems = [];      // 表示対象（前処理済み）
     let rawLoadedAt = 0;
     let likedIds = loadSet(FAVORITES_STORAGE_KEY);
+    let likeSynced = loadSet(LIKE_SYNCED_KEY);   // サーバーに加算済みの記事
+    let serverCounts = null;                     // null = 集計APIが未設定または取得前
+    const itemByKey = new Map();
+    const likeInflight = new Set();
     let readIds = loadSet(READ_STORAGE_KEY);
     const state = {
       q: '', regions: new Set(), themes: new Set(), media: new Set(), langs: new Set(),
@@ -808,7 +821,7 @@
       });
       const dt = it => { const t = Date.parse(it._.date); return isNaN(t) ? 0 : t; };
       if (state.sort === 'views_desc') out = out.slice().sort((a, b) => b._.views - a._.views);
-      else if (state.sort === 'likes_desc') out = out.slice().sort((a, b) => b._.likes - a._.likes);
+      else if (state.sort === 'likes_desc') out = out.slice().sort((a, b) => likeCount(b) - likeCount(a));
       else if (state.sort === 'date_desc') out = out.slice().sort((a, b) => dt(b) - dt(a));
       return out;
     }
@@ -852,6 +865,78 @@
       return String(text || '').split(/\n+/).map(s => s.replace(/^\s*[・\-•*]\s*/, '').trim()).filter(Boolean).map(escapeHtml).join('<br>');
     }
 
+    function tiktokId(url) {
+      const m = String(url || '').match(/tiktok\.com\/@[^/?#]+\/video\/(\d{6,25})/);
+      return m ? m[1] : '';
+    }
+
+    /* ---------------- いいね（端末内 ＋ サーバー集計） ---------------- */
+    function likeCount(item) {
+      const d = item._;
+      const liked = likedIds.has(d.key);
+      if (!serverCounts) return d.likes + (liked ? 1 : 0);
+      const synced = likeSynced.has(d.key);
+      const n = (serverCounts[d.key] || 0) + (liked && !synced ? 1 : 0) - (!liked && synced ? 1 : 0);
+      return Math.max(0, n);
+    }
+    function refreshLikeCounts() {
+      document.querySelectorAll('.card[data-key]').forEach(card => {
+        const item = itemByKey.get(card.dataset.key);
+        const el = card.querySelector('.like-count');
+        if (item && el) el.textContent = String(likeCount(item));
+      });
+    }
+    async function likesRequest(init) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 15000);
+      try {
+        const res = await fetch(LIKES_API_URL, Object.assign({ signal: ctrl.signal }, init || {}));
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return await res.json();
+      } finally { clearTimeout(timer); }
+    }
+    async function initLikes() {
+      if (!LIKES_API_URL) return;
+      try {
+        const data = await likesRequest();
+        if (!data || !data.ok || typeof data.counts !== 'object') throw new Error((data && data.error) || 'bad response');
+        serverCounts = data.counts;
+        refreshLikeCounts();
+        if (state.sort === 'likes_desc') applyFiltersAndRender();
+        flushLikes();
+      } catch (err) {
+        console.error('Failed to load like counts:', err);   // 失敗時は端末内の表示のまま
+      }
+    }
+    async function flushLikes() {
+      if (!LIKES_API_URL || !serverCounts) return;
+      const keys = new Set([...likedIds, ...likeSynced]);
+      for (const key of keys) {
+        const liked = likedIds.has(key), synced = likeSynced.has(key);
+        if (liked === synced || likeInflight.has(key)) continue;
+        likeInflight.add(key);
+        try {
+          const res = await likesRequest({
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },   // プリフライトを避けるため
+            body: JSON.stringify({ action: 'like', key, delta: liked ? 1 : -1 })
+          });
+          if (res && res.ok) {
+            serverCounts[key] = res.count;
+            liked ? likeSynced.add(key) : likeSynced.delete(key);
+            saveSet(LIKE_SYNCED_KEY, likeSynced);
+          } else if (res && res.error === 'unknown key') {
+            liked ? likeSynced.add(key) : likeSynced.delete(key);   // 削除済みの記事。再送しない
+            saveSet(LIKE_SYNCED_KEY, likeSynced);
+          }
+        } catch (err) {
+          console.error('Failed to sync like:', err);   // 次回の読み込み時に再送
+        } finally { likeInflight.delete(key); }
+      }
+      refreshLikeCounts();
+      if (state.sort === 'likes_desc') applyFiltersAndRender();
+    }
+
     let pixelShown = false;
     function cardHtml(item) {
       const d = item._;
@@ -862,6 +947,12 @@
       const aff = resolveAffiliateLink(item);
       const viewsText = formatViewCount(d.views);
       const canJump = !!yt && !!d.url;
+      const tt = tiktokId(d.url);
+      const ttHtml = tt ? `
+        <div class="embed" data-tt="${tt}">
+          <button type="button" class="act embed-btn" data-act="tt">▶ TikTokをここで再生</button>
+          <p class="embed-note">再生するとTikTok社のサーバーに接続します。</p>
+        </div>` : '';
 
       const thumb = yt ? `
         <a class="thumb" href="${escapeHtml(d.url)}" target="_blank" rel="noopener noreferrer" aria-label="動画を開く">
@@ -895,13 +986,14 @@
             ${d.regions.length ? `<div class="places">${d.regions.map(r => `<span>${escapeHtml(r)}</span>`).join('')}</div>` : ''}
             ${listHtml(d.summary)}
             ${d.action ? `<div class="action"><b>出発前にやること</b>${paraHtml(d.action)}</div>` : ''}
+            ${ttHtml}
             ${tsHtml}
             ${aff ? `<div class="aff"><span class="pr">${escapeHtml(aff.badge || 'PR')}</span><a href="${escapeHtml(aff.url)}" target="_blank" rel="noopener noreferrer sponsored">${escapeHtml(aff.label)}</a>${pixel}</div>` : ''}
           </div>
           <div class="card-foot">
             <span class="fresh ${fr.cls}">${escapeHtml(fr.label)}${viewsText ? `<span class="vw">${escapeHtml(viewsText)}</span>` : ''}</span>
             <button type="button" class="act like-btn ${isLiked ? 'is-liked' : ''}" data-act="like" aria-pressed="${isLiked}" aria-label="いいね">
-              <span class="like-icon">${isLiked ? '♥' : '♡'}</span><span class="like-count">${d.likes + (isLiked ? 1 : 0)}</span>
+              <span class="like-icon">${isLiked ? '♥' : '♡'}</span><span class="like-count">${likeCount(item)}</span>
             </button>
             <button type="button" class="act read-btn ${isRead ? 'is-read' : ''}" data-act="read" aria-pressed="${isRead}">${isRead ? '✓ 読んだ' : '読んだ'}</button>
             ${d.url ? `<a class="act src" href="${escapeHtml(d.url)}" target="_blank" rel="noopener noreferrer">元を見る →</a>` : ''}
@@ -1060,6 +1152,8 @@
     }
     function adopt(rawItems, savedAt) {
       allItems = prepare(rawItems);
+      itemByKey.clear();
+      allItems.forEach(it => itemByKey.set(it._.key, it));
       rawLoadedAt = savedAt || Date.now();
       updateHero();
       buildFilters();
@@ -1160,7 +1254,7 @@
         const card = btn.closest('.card');
         const key = card && card.dataset.key;
         if (!key) return;
-        const item = allItems.find(it => it._.key === key);
+        const item = itemByKey.get(key);
         if (!item) return;
 
         if (btn.dataset.act === 'like') {
@@ -1170,9 +1264,22 @@
           btn.classList.toggle('is-liked', on);
           btn.setAttribute('aria-pressed', String(on));
           btn.querySelector('.like-icon').textContent = on ? '♥' : '♡';
-          btn.querySelector('.like-count').textContent = String(item._.likes + (on ? 1 : 0));
+          btn.querySelector('.like-count').textContent = String(likeCount(item));
           $('favCountText').textContent = String(likedIds.size);
+          flushLikes();
           if (state.favOnly || state.sort === 'likes_desc') applyFiltersAndRender();
+        } else if (btn.dataset.act === 'tt') {
+          const box = btn.closest('.embed');
+          const id = box && box.dataset.tt;
+          if (!id || !/^\d+$/.test(id)) return;
+          const frame = document.createElement('iframe');
+          frame.src = 'https://www.tiktok.com/embed/v2/' + id;
+          frame.title = 'TikTok動画';
+          frame.loading = 'lazy';
+          frame.allowFullscreen = true;
+          frame.setAttribute('allow', 'encrypted-media; fullscreen');
+          frame.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+          box.replaceChildren(frame);
         } else if (btn.dataset.act === 'read') {
           readIds.has(key) ? readIds.delete(key) : readIds.add(key);
           saveSet(READ_STORAGE_KEY, readIds);
@@ -1188,6 +1295,7 @@
     }
 
     bindEvents();
+    initLikes();
     $('favCountText').textContent = String(likedIds.size);
     loadData();
   </script>
