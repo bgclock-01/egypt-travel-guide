@@ -470,9 +470,7 @@
     const CACHE_KEY = 'egypt_travel_guide_cache_v1';
     const FETCH_TIMEOUT_MS = 20000;
 
-    // いいね集計用 Web App の URL（likes_api.gs をデプロイして発行されたURLを貼る）。
-    // 空のままなら、いいねは従来どおり「この端末だけ」に保存されます。
-    const LIKES_API_URL = 'https://script.google.com/macros/s/AKfycbyziVTDpMv--RxQYwQE1wjeMHcF9YvQhrm_G2Pk_B3O3xU38kpodMzpfo5e-dhpPHpqdQ/exec';
+    // いいねは、記事データと同じウェブアプリ（GAS）の doPost へ送って集計します。
     const LIKE_SYNCED_KEY = 'egypt_travel_guide_like_synced_v1';
 
     /* ---------------- 出発前ステップ（テーマ名のキーワードで該当記事を判定） ---------------- */
@@ -537,7 +535,8 @@
     let rawLoadedAt = 0;
     let likedIds = loadSet(FAVORITES_STORAGE_KEY);
     let likeSynced = loadSet(LIKE_SYNCED_KEY);   // サーバーに加算済みの記事
-    let serverCounts = null;                     // null = 集計APIが未設定または取得前
+    let serverCounts = null;                     // 記事ごとのいいね数（サーバー集計）。データ読み込み後に設定
+    let serverFresh = false;                     // 最新データを取得できた後だけ、サーバーへ送信する
     const itemByKey = new Map();
     const likeInflight = new Set();
     let readIds = loadSet(READ_STORAGE_KEY);
@@ -886,46 +885,34 @@
         if (item && el) el.textContent = String(likeCount(item));
       });
     }
-    async function likesRequest(init) {
+    async function postLike(key, delta) {
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 15000);
       try {
-        const res = await fetch(LIKES_API_URL, Object.assign({ signal: ctrl.signal }, init || {}));
+        const res = await fetch(GAS_WEBAPP_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },   // プリフライトを避けるため
+          body: JSON.stringify({ itemKey: key, delta }),
+          signal: ctrl.signal
+        });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         return await res.json();
       } finally { clearTimeout(timer); }
     }
-    async function initLikes() {
-      if (!LIKES_API_URL) return;
-      try {
-        const data = await likesRequest();
-        if (!data || !data.ok || typeof data.counts !== 'object') throw new Error((data && data.error) || 'bad response');
-        serverCounts = data.counts;
-        refreshLikeCounts();
-        if (state.sort === 'likes_desc') applyFiltersAndRender();
-        flushLikes();
-      } catch (err) {
-        console.error('Failed to load like counts:', err);   // 失敗時は端末内の表示のまま
-      }
-    }
     async function flushLikes() {
-      if (!LIKES_API_URL || !serverCounts) return;
+      if (!serverCounts || !serverFresh) return;
       const keys = new Set([...likedIds, ...likeSynced]);
       for (const key of keys) {
         const liked = likedIds.has(key), synced = likeSynced.has(key);
         if (liked === synced || likeInflight.has(key)) continue;
         likeInflight.add(key);
         try {
-          const res = await likesRequest({
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },   // プリフライトを避けるため
-            body: JSON.stringify({ action: 'like', key, delta: liked ? 1 : -1 })
-          });
+          const res = await postLike(key, liked ? 1 : -1);
           if (res && res.ok) {
-            serverCounts[key] = res.count;
+            serverCounts[key] = Number(res.like_count) || 0;
             liked ? likeSynced.add(key) : likeSynced.delete(key);
             saveSet(LIKE_SYNCED_KEY, likeSynced);
-          } else if (res && res.error === 'unknown key') {
+          } else if (res && res.error === 'unknown item') {
             liked ? likeSynced.add(key) : likeSynced.delete(key);   // 削除済みの記事。再送しない
             saveSet(LIKE_SYNCED_KEY, likeSynced);
           }
@@ -1150,8 +1137,11 @@
         return Array.isArray(data) ? data : (Array.isArray(data.items) ? data.items : (Array.isArray(data.rows) ? data.rows : []));
       } finally { clearTimeout(timer); }
     }
-    function adopt(rawItems, savedAt) {
+    function adopt(rawItems, savedAt, fresh) {
       allItems = prepare(rawItems);
+      serverCounts = {};
+      allItems.forEach(it => { serverCounts[it._.key] = it._.likes; });
+      if (fresh) serverFresh = true;
       itemByKey.clear();
       allItems.forEach(it => itemByKey.set(it._.key, it));
       rawLoadedAt = savedAt || Date.now();
@@ -1163,6 +1153,7 @@
         const d = new Date(savedAt);
         $('updatedText').textContent = `データ取得: ${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
       } else { $('updatedText').textContent = ''; }
+      if (fresh) flushLikes();
     }
 
     async function loadData() {
@@ -1175,7 +1166,7 @@
         try {
           const items = await fetchRemote();
           writeCache(items);
-          adopt(items, Date.now());
+          adopt(items, Date.now(), true);
           showBanner('');
           return;
         } catch (err) {
@@ -1295,7 +1286,6 @@
     }
 
     bindEvents();
-    initLikes();
     $('favCountText').textContent = String(likedIds.size);
     loadData();
   </script>
